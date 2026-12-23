@@ -78,11 +78,15 @@ def test_the_free_mode_uses_the_reader_of_the_machine(monkeypatch, settings, db,
 
 
 def test_the_free_mode_needs_its_programs_on_a_server(monkeypatch):
-    from app.config import load_settings
+    from app.config import load_settings, need_reader
     monkeypatch.setattr("sys.platform", "linux")
     monkeypatch.setenv("ANALYSIS_MODE", "local")
     monkeypatch.setattr("app.config.has_server_reader", lambda: False)
-    with pytest.raises(ValueError, match="deploy/Dockerfile"):
-        load_settings()
+    settings = load_settings()  # sending a shop to its server, or installing its workflows, reads no pictures
+    with pytest.raises(SystemExit, match="--reader"):
+        need_reader(settings)
     monkeypatch.setattr("app.config.has_server_reader", lambda: True)
-    assert load_settings().analysis_mode == "local"
+    need_reader(settings)
+    settings.analysis_mode = "simulation"
+    monkeypatch.setattr("app.config.has_server_reader", lambda: False)
+    need_reader(settings)

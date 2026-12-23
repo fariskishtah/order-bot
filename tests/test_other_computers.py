@@ -29,6 +29,10 @@ def test_the_picture_tools_use_the_other_reader_off_the_mac(monkeypatch, tmp_pat
         return [{"text": "100 EGP"}]
     monkeypatch.setattr("sys.platform", "win32")
     monkeypatch.setattr("app.analysis.server_ocr.read_lines", read)
+    monkeypatch.setattr("app.config.has_server_reader", lambda: False)
+    with pytest.raises(SystemExit, match="--reader"):
+        local_ocr.read_images([good])
+    monkeypatch.setattr("app.config.has_server_reader", lambda: True)
     assert local_ocr.read_images([good, broken]) == [{"lines": [{"text": "100 EGP"}]}, {"error": "ValueError"}]
 
 

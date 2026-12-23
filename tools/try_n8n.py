@@ -46,7 +46,11 @@ def main() -> None:
             ("1 - New order", "new-order", order, key, 200),
             ("A wrong key is refused", "new-order", order, "wrong", 403),
             ("4 - Money received", "bank-sms", {"text": "hello, this is not a bank message"}, key, 200)):
-        status, text = post(f"{asked.n8n.rstrip('/')}/webhook/{asked.client}/{path}", body, secret)
+        for _ in range(30):  # n8n needs up to a minute to open the doors of workflows that were just installed
+            status, text = post(f"{asked.n8n.rstrip('/')}/webhook/{asked.client}/{path}", body, secret)
+            if status != 404:
+                break
+            time.sleep(2)
         good &= status == wanted
         print(f"{'ok  ' if status == wanted else 'FAIL'} {name}: HTTP {status}{'' if status == wanted else ' ' + text[:300]}")
     sys.exit(0 if good else 1)

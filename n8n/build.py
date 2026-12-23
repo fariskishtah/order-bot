@@ -232,6 +232,7 @@ def main():
     in_n8n(load.replace("{0}", "workflow"), json.dumps(WORKFLOWS, ensure_ascii=False))
     for wf in WORKFLOWS[:5]:  # the dataset check is started by hand
         in_n8n(f"n8n publish:workflow --id={wf['id']}")
+    print("Installed. n8n opens them within about a minute; tools/try_n8n.py tells when.")
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ import time
 
 import uvicorn
 
-from .config import load_settings
+from .config import load_settings, need_reader
 from .main import configure_logging, create_app
 
 
@@ -41,6 +41,7 @@ def main() -> None:
     parser.add_argument("--service", action="store_true", help="unattended: something else starts it again when it stops")
     asked = parser.parse_args()
     settings = load_settings(asked.client)
+    need_reader(settings)
     settings.service = asked.service
     on_mac = asked.service and sys.platform == "darwin"
     if on_mac:

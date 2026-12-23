@@ -16,7 +16,7 @@ import unicodedata
 from datetime import datetime
 from pathlib import Path
 
-from ..config import CAIRO, PROJECT_ROOT
+from ..config import CAIRO, PROJECT_ROOT, Settings, need_reader
 from .base import AnalysisContext, AnalysisResult, Extraction
 
 SOURCE = PROJECT_ROOT / "tools" / "ocr.swift"
@@ -174,6 +174,7 @@ def ensure_binary() -> Path:
 
 def read_images(paths: list[Path], timeout: float = 180) -> list[dict]:
     if sys.platform != "darwin":
+        need_reader(Settings(analysis_mode="local"))
         return [_read_off_the_mac(path) for path in paths]
     done = subprocess.run([str(ensure_binary()), *map(str, paths)], capture_output=True, text=True, timeout=timeout, check=True)
     return [json.loads(line) for line in done.stdout.splitlines()]

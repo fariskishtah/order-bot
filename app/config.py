@@ -159,6 +159,13 @@ def has_server_reader() -> bool:
     return bool(shutil.which("tesseract") and importlib.util.find_spec("rapidocr"))
 
 
+def need_reader(settings: Settings) -> None:
+    """Asked before a shop starts, so that a missing reader is seen at once and not at the first customer's picture."""
+    if settings.analysis_mode == "local" and sys.platform != "darwin" and not has_server_reader():
+        raise SystemExit("ANALYSIS_MODE=local needs the free receipt reader, which is not installed on this computer: Tesseract, and "
+                         "tools/first_setup.py --reader (docs/handoff, chapter 2 or 3). For practice set ANALYSIS_MODE=simulation in .env.")
+
+
 def load_settings(client: str | None = None) -> Settings:
     client = client or os.getenv("CLIENT", "").strip() or DEFAULT_CLIENT
     shop = load_shop(client)
@@ -177,8 +184,6 @@ def load_settings(client: str | None = None) -> Settings:
     mode = text("ANALYSIS_MODE", "simulation").lower()
     if mode not in {"simulation", "local", "anthropic"}:
         raise ValueError("ANALYSIS_MODE must be 'simulation', 'local' or 'anthropic'")
-    if mode == "local" and sys.platform != "darwin" and not has_server_reader():
-        raise ValueError("ANALYSIS_MODE=local needs a Mac, or the readers that deploy/Dockerfile installs")
     public_url = text("PUBLIC_URL").rstrip("/")
     if public_url and not (public_url.startswith("https://") and len(text("ADMIN_PASSWORD")) >= 12 and len(text("SESSION_SECRET")) >= 32):
         raise ValueError("PUBLIC_URL must start with https://, and needs an ADMIN_PASSWORD of 12+ and a SESSION_SECRET of 32+ characters")
