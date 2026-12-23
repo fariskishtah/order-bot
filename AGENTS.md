@@ -45,6 +45,8 @@ This program decides whether a shop was paid. A wrong "confirmed" loses real mon
 
 ## Secrets and private data
 
+This repository is public. Whatever is pushed is visible to everybody and cannot be taken back.
+
 - Never print, log, commit or ask for the contents of a `.env` file. Read names only.
 - When a token, password or key is needed, give the person the command to type it themselves (`app.manage set-token`, `app.whatsapp_setup save`).
 - Real receipts, real SMS text, customer names and phone numbers never go into tests, docs, commits or outside services.

@@ -6,7 +6,6 @@ Windows 10 or 11, 64-bit. Use **PowerShell** (Start menu > type `PowerShell`). R
 
 ```powershell
 winget install --id Git.Git -e
-winget install --id GitHub.cli -e
 winget install --id Python.Python.3.12 -e
 ```
 
@@ -21,12 +20,11 @@ The second line must say `Python 3.12.x`. Other versions are refused by the setu
 
 ## Step 2: Get the project
 
-Accept the GitHub invitation from your email first, or the project looks as if it does not exist.
+The project is public, so this needs no account.
 
 ```powershell
-gh auth login
 cd $HOME
-gh repo clone fariskishtah/order-bot
+git clone https://github.com/fariskishtah/order-bot.git
 cd order-bot
 ```
 

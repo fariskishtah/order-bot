@@ -8,7 +8,7 @@ Ubuntu 24.04 comes with Python 3.12:
 
 ```bash
 sudo apt update
-sudo apt install -y git gh python3.12-venv
+sudo apt install -y git python3.12-venv
 python3.12 --version
 ```
 
@@ -22,11 +22,10 @@ uv python install 3.12
 
 ## Step 2: Get the project and prepare it
 
-Accept the GitHub invitation from your email first.
+The project is public, so this needs no account.
 
 ```bash
-gh auth login
-gh repo clone fariskishtah/order-bot
+git clone https://github.com/fariskishtah/order-bot.git
 cd order-bot
 python3.12 tools/first_setup.py
 ```

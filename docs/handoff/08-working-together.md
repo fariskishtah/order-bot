@@ -2,9 +2,20 @@
 
 ## Your rights on GitHub
 
+**The repository is public: everybody on the internet can read what you push, at once and for good.** Anyone can download it, but only invited people can change it here. So send the owner your GitHub username and accept the invitation that comes by email.
+
 As a collaborator you can read and change everything: code, branches, pull requests, issues. Only the owner can delete the repository or invite people. Change what you like. Git keeps every earlier version.
 
 ## A normal change
+
+Once, on each computer, install GitHub's tool and sign in (Windows: `winget install --id GitHub.cli -e`, Ubuntu: `sudo apt install -y gh`):
+
+```bash
+gh auth login
+gh auth setup-git
+```
+
+Then for every change:
 
 ```bash
 git switch main
@@ -23,7 +34,7 @@ gh pr create --fill
 
 On every pull request GitHub installs the project on a clean Windows and a clean Ubuntu, runs all tests, and rehearses a server move. Merge when it is green. Small text changes can go straight to `main`.
 
-These checks use GitHub's free minutes for private repositories. If they run out, the checks stop until next month and nothing is charged unless the owner has set up billing. The tests on your own computer always work.
+The checks are free because the repository is public. Their logs are public too, so never print a secret in them.
 
 ## Never upload
 
@@ -74,7 +85,7 @@ After every change in `.env`, start the app again.
 |---|---|
 | `py` or `git` is not recognized | Close PowerShell and open it again. If it still fails, install again |
 | `This project uses Python 3.12` | Run the setup with `py -3.12`, not `python` |
-| Repository not found | Accept the invitation from GitHub's email, then `gh auth login` |
+| `Permission denied` or `403` on `git push` | Accept the invitation from GitHub's email, then `gh auth login` and `gh auth setup-git` |
 | `Conflict: terminated by other getUpdates` | The same bot runs somewhere else. Stop the other one, or use your own bot |
 | The bot does not answer | Is the app running? Does the panel say Telegram is connected? Run `set-token` again |
 | Port 8000 is busy | Write `PORT=8010` in `.env`, start again, and run `n8n/build.py --install` again |

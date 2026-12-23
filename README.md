@@ -12,17 +12,15 @@ Confirms shop orders in Egypt when the InstaPay deposit really arrives. The cust
 
 ## Run it on Windows
 
-In PowerShell, one line at a time. Close and reopen PowerShell after the three installs.
+In PowerShell, one line at a time. Close and reopen PowerShell after the two installs.
 
 ```powershell
 winget install --id Git.Git -e
-winget install --id GitHub.cli -e
 winget install --id Python.Python.3.12 -e
 ```
 
 ```powershell
-gh auth login
-gh repo clone fariskishtah/order-bot
+git clone https://github.com/fariskishtah/order-bot.git
 cd order-bot
 py -3.12 tools\first_setup.py
 .venv\Scripts\python -m app.manage set-token
@@ -34,9 +32,8 @@ py -3.12 tools\first_setup.py
 ## Run it on Ubuntu
 
 ```bash
-sudo apt update && sudo apt install -y git gh python3.12-venv
-gh auth login
-gh repo clone fariskishtah/order-bot
+sudo apt update && sudo apt install -y git python3.12-venv
+git clone https://github.com/fariskishtah/order-bot.git
 cd order-bot
 python3.12 tools/first_setup.py
 .venv/bin/python -m app.manage set-token

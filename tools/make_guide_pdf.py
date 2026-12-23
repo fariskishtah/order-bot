@@ -57,7 +57,7 @@ def main() -> None:
         body.append(html)
     cover = f"""<div class="cover"><b class="t">order-bot<br>Partner guide</b>
 <p>How the project works, how to run it on Windows and Ubuntu, how to connect your VPS, n8n, a phone and WhatsApp, and what is left to build.</p>
-<ol>{"".join(contents)}</ol><small>Code: <a href="{REPO}">{REPO}</a> (private, by invitation)<br>
+<ol>{"".join(contents)}</ol><small>Code: <a href="{REPO}">{REPO}</a><br>
 {date.today():%d %B %Y}. The same text is in docs/handoff in the repository, where it is kept up to date.</small></div>"""
     page = f'<!doctype html><html lang="en"><meta charset="utf-8"><title>order-bot partner guide</title><base href="{HERE.as_uri()}/"><style>{CSS}</style>{cover}{"".join(body)}</html>'
     # Links between pages of the documentation lead to GitHub, because the PDF travels alone.
