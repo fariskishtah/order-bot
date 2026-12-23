@@ -74,7 +74,9 @@ All changes go through `transition()` in `app/states.py`, which refuses a step t
 | Shop page, panel, Telegram bot, matching, reminders | Working. One small shop runs on the owner's Mac |
 | Reading real InstaPay screenshots | 20 of 20 right, on the same 20 pictures used to adjust the reader, so expect surprises |
 | Bank SMS wording | Checked with a real Banque Misr message. NBE, CIB, Mashreq and Vodafone Cash only from public examples |
-| Moving a shop to a server | Rehearsed on clean Ubuntu 24.04 machines. Not yet on a rented server with a real domain |
+| Setup on Windows and Ubuntu | Tried on clean machines at GitHub: setup, tests, starting the app. Not on somebody's own PC |
+| n8n from nothing | Tried on clean Ubuntu, on a computer and on a practice server. On Windows with Docker Desktop: not yet |
+| Moving a shop to a server | Rehearsed on clean Ubuntu 24.04 machines, with n8n and a backup. Not yet on a rented server with a real domain |
 | WhatsApp | Built and tested against a pretend Meta. Never connected to a real number |
 | iPhone or Android sending SMS to a server | Built and tested with made-up requests. Not with a real phone |
 | Claude for chat or pictures | Built and tested with a pretend API. Not run live |

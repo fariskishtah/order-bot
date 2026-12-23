@@ -18,6 +18,8 @@ It was compared on the same pictures as Apple's reader:
 - 20 real English InstaPay screens: amount, number and status right on all 20.
 - 26 made-up **Arabic** screens: status found on 23, date on 14, amount on 10. Nothing was read **wrong**; the rest was left empty.
 
+- The 285 made-up receipts on a clean Ubuntu machine: 280 decisions as expected, 0 wrongly confirmed, 270 of 271 transfer numbers right, in about 5 minutes. (Apple's reader: 284, 0 and 271, in seconds.)
+
 An empty field does not lose the order. The bank's message still decides, or staff do. Still, Arabic screens are the weak point, and the best thing to improve.
 
 ## Better readers you can look at

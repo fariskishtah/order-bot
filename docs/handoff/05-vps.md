@@ -65,7 +65,7 @@ The demo shop `scent-maison` stays on your computer. A server shop needs its own
 1. Edit `clients/my-shop/shop.toml`: name, products, prices, deposit, InstaPay account. Keep `demo = true` until you take real money.
 2. Check it: `.venv/bin/python -m app.manage check-client my-shop`
 3. Give it its own new bot: `.venv/bin/python -m app.manage --client my-shop set-token`
-4. In `clients/my-shop/.env` write:
+4. In `clients/my-shop/.env` set these. Change the line if the name is already there, add it if not:
 
 ```ini
 STAFF_CHAT_ID=your number from /myid
