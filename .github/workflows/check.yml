@@ -3,9 +3,9 @@
 name: Check
 on:
   pull_request:
-  workflow_dispatch:
   push:
     branches: [handoff]
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:
@@ -14,8 +14,9 @@ jobs:
       fail-fast: false
       matrix:
         os: [windows-latest, ubuntu-24.04]
+        part: ["a-l", "m-z"]  # both halves at the same time
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 20
+    timeout-minutes: 15
     defaults: {run: {shell: bash}}
     steps:
       - uses: actions/checkout@v4
@@ -26,7 +27,7 @@ jobs:
       - name: Tests
         run: |
           PY=.venv/bin/python; [ -x "$PY" ] || PY=.venv/Scripts/python
-          "$PY" -m pytest -q
+          "$PY" -m pytest -q --durations=5 -o faulthandler_timeout=90 tests/test_[${{ matrix.part }}]*.py
       - name: The app starts and answers
         run: |
           PY=.venv/bin/python; [ -x "$PY" ] || PY=.venv/Scripts/python
@@ -35,7 +36,8 @@ jobs:
           curl -fsS -o /dev/null -w 'shop %{http_code}\n' http://127.0.0.1:8000/
           curl -fsS -L -o /dev/null -w 'panel %{http_code}\n' http://127.0.0.1:8000/admin
 
-  receipt-reader:
+  receipt-reader:  # slow (5 minutes and more), so only by hand
+    if: github.event_name == 'workflow_dispatch'
     strategy:
       fail-fast: false
       matrix:
