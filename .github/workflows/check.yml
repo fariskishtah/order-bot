@@ -8,7 +8,6 @@ on:
     branches: [handoff]
 permissions:
   contents: read
-concurrency: {group: "check-${{ github.ref }}", cancel-in-progress: true}
 jobs:
   setup-and-tests:
     strategy:
@@ -83,3 +82,46 @@ jobs:
         run: python tools/try_n8n.py
       - if: failure()
         run: docker logs --tail 40 n8n; tail -20 app.log; ss -Hltn
+
+  server-rehearsal:
+    # A new shop moved to a clean Ubuntu 24.04 server by the guide's own commands; the "server" is this machine, over ssh.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python tools/first_setup.py
+      - name: Make this machine look new
+        run: |
+          sudo apt-get remove -yq docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin docker-ce-rootless-extras >/dev/null || true
+          sudo rm -rf /var/lib/docker /etc/apt/sources.list.d/docker*
+          mkdir -p ~/.ssh && chmod 700 ~/.ssh && ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/id_ed25519
+          cat ~/.ssh/id_ed25519.pub >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys && chmod go-w ~
+          sudo systemctl start ssh
+      - name: Prepare the server
+        run: sudo bash deploy/setup-server.sh
+      - name: A new shop, run once here
+        run: |
+          .venv/bin/python -m app.manage new-client trial
+          sed -i 's/^ANALYSIS_MODE=.*/ANALYSIS_MODE=simulation/' clients/trial/.env
+          printf 'BANK_SMS_SENDER=Trial Bank\nSERVER_N8N=on\n' >> clients/trial/.env
+          .venv/bin/python -m app --client trial > app.log 2>&1 & APP=$!
+          for i in $(seq 30); do curl -fsS http://127.0.0.1:8001/healthz && break; sleep 1; done
+          kill $APP; wait $APP || true
+          sed -i 's/^ANALYSIS_MODE=.*/ANALYSIS_MODE=local/' clients/trial/.env
+      - name: Move it to the server
+        run: .venv/bin/python -m tools.server send trial --first --to runner@localhost --host shop.example.com
+      - name: n8n on the server, with the workflows
+        run: .venv/bin/python n8n/build.py --client trial --server runner@localhost --install
+      - name: An order goes through the server's n8n to the shop
+        run: python tools/try_n8n.py --client trial
+      - name: The phone's address knows its key, and a backup comes back whole
+        run: |
+          KEY=$(grep '^BANK_PHONE_KEY=' clients/trial/.env | cut -d= -f2)
+          sudo docker exec -e KEY="$KEY" shop-trial-shop-1 python -c "import os,urllib.request as u; print(u.urlopen(u.Request('http://127.0.0.1:8000/phone/check', headers={'X-Phone-Key': os.environ['KEY']})).read())"
+          .venv/bin/python -m tools.server backup trial --to runner@localhost
+          .venv/bin/python -m tools.server send trial --to runner@localhost --host shop.example.com
+          free -m; sudo docker stats --no-stream
+      - if: failure()
+        run: sudo docker ps -a; sudo docker logs --tail 40 shop-trial-shop-1; sudo docker logs --tail 40 n8n; tail -20 app.log

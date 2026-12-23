@@ -66,3 +66,19 @@ def test_the_first_settings_have_their_own_secrets_and_are_never_replaced(tmp_pa
     before = (tmp_path / ".env").read_bytes()
     assert first_setup.make_env(tmp_path) is False
     assert (tmp_path / ".env").read_bytes() == before
+
+
+def test_a_first_move_without_the_banks_name_stops_before_the_server(monkeypatch, tmp_path):
+    """The server's shop would refuse to start: the phone key needs the bank's sender name."""
+    home = tmp_path / "clients" / "one"
+    home.mkdir(parents=True)
+    (home / ".env").write_text("PORT=1\nBANK_SMS_SENDER=\n", encoding="utf-8")
+    monkeypatch.setattr(server, "ROOT", tmp_path)
+    monkeypatch.setattr(server, "running_here", lambda _: False)
+
+    class NoServer:
+        def run(self, *_a, **_k):
+            raise AssertionError("the server was touched")
+    with pytest.raises(SystemExit, match="BANK_SMS_SENDER"):
+        server.send(NoServer(), "one", "shop.example.com", first=True)
+    assert "BANK_PHONE_KEY" not in (home / ".env").read_text(encoding="utf-8")

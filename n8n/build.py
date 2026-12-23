@@ -201,8 +201,9 @@ def in_n8n(script, data=None):
 
 
 def wait_for_n8n():
+    """Ready, not only awake: a new n8n prepares its database first, and a command in that moment breaks it."""
     run(["docker", "exec", ASKED.container, "sh", "-c",
-         "for i in $(seq 60); do wget -qO- http://127.0.0.1:5678/healthz && exit 0; sleep 2; done; echo n8n does not answer >&2; exit 1"])
+         "for i in $(seq 60); do wget -qO- http://127.0.0.1:5678/healthz/readiness && exit 0; sleep 2; done; echo n8n does not answer >&2; exit 1"])
 
 
 def main():

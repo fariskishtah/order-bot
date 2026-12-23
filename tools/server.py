@@ -141,6 +141,8 @@ def send(server: Server, shop: str, host: str, first: bool) -> None:
     if first:
         if running_here(home / ".env"):
             raise SystemExit("The shop is still running on this computer. Stop it first: one bot cannot run in two places.")
+        if not dotenv_values(home / ".env", interpolate=False).get("BANK_SMS_SENDER"):
+            raise SystemExit(f"BANK_SMS_SENDER is empty in clients/{shop}/.env. Write the bank's sender name there, exactly as it appears on the phone.")
         ensure_phone_key(home / ".env")
         data = pack_data(home / "data")  # before touching the server, so a damaged file stops here
         server.run(f"if sudo test -e /opt/shop-data/{shop}/shop.sqlite3; then echo 'This shop already has orders on the server; they are not replaced.'; exit 1; fi")
