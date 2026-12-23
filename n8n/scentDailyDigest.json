@@ -1,0 +1,87 @@
+{
+  "id": "scentDailyDigest",
+  "name": "Scent Maison 6 - Twice a day summary",
+  "nodes": [
+    {
+      "id": "note",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -240
+      ],
+      "parameters": {
+        "content": "## Twice a day summary\nAt 12:00 and 20:00 staff get what sold and every order that waits for their decision, with buttons to settle each one from Telegram.",
+        "width": 420,
+        "height": 200
+      }
+    },
+    {
+      "id": "at-12-and-20",
+      "name": "At 12 and 20",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 12,20 * * *"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "id": "send-summary",
+      "name": "Send summary",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/automation/digest",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "scentMaisonApi01",
+          "name": "Scent Maison app key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    }
+  ],
+  "connections": {
+    "At 12 and 20": {
+      "main": [
+        [
+          {
+            "node": "Send summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo"
+  }
+}

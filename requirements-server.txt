@@ -1,0 +1,19 @@
+# The free picture reader on Linux (app/analysis/server_ocr.py). Installed with --no-deps, so this list is complete.
+# The reading models are inside the rapidocr package: nothing is downloaded when the shop runs.
+rapidocr==3.10.1
+onnxruntime==1.32.0
+opencv-python-headless==5.1.0.95
+numpy==2.5.5
+omegaconf==2.4.0
+PyYAML==6.0.5
+pyclipper==1.4.0
+shapely==2.2.0
+flatbuffers==26.12.11
+protobuf==7.37.1
+packaging==26.4
+colorlog==6.12.0
+six==1.17.0
+tqdm==4.70.2
+requests==2.34.2
+urllib3==2.8.1
+charset-normalizer==3.5.3

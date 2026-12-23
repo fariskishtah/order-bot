@@ -1,0 +1,27 @@
+{% extends "_base.html" %}
+{% block title %}سياسة الخصوصية — {{ shop.name }}{% endblock %}
+{% block body_class %}store{% endblock %}
+{% block body %}
+<main class="wrap narrow">
+  <section class="panel">
+    <h1 class="section-title">سياسة الخصوصية — {{ shop.name }}</h1>
+    <h2>بناخد إيه؟</h2>
+    <p>اسمك ورقم موبايلك وعنوانك وتفاصيل طلبك، ورسايلك لينا على واتساب أو تيليجرام، وصورة تحويل العربون لو بعتها. وبيوصلنا كمان من البنك إشعار بالتحويل فيه المبلغ والوقت ورقم العملية، وأحيانًا اسم المحوّل.</p>
+    <h2>بنستخدمها في إيه؟</h2>
+    <p>علشان نجهّز طلبك ونوصّله، ونتأكد إن العربون وصل، ونرد عليك. مش بنبيع بياناتك ومش بنستخدمها في إعلانات.</p>
+    <h2>مين بيشوفها؟</h2>
+    <p>موظفين {{ shop.name }}، والشركات اللي بنشغّل بيها الخدمة: شركة الاستضافة، وواتساب (Meta) أو تيليجرام علشان الرسايل، وGoogle لو المحل بيحفظ طلباته في Google Sheets{% if settings.anthropic_api_key %}، وAnthropic علشان الرد الآلي{% if settings.analysis_mode == "anthropic" %} وقراية صورة التحويل{% endif %}{% endif %}.</p>
+    <h2>بتفضل عندنا قد إيه؟</h2>
+    <p>بيانات الطلب بتفضل طول ما المحل محتاجها للتوصيل والحسابات.{% if settings.keep_photos_days %} صور التحويلات بتتمسح بعد {{ settings.keep_photos_days }} يوم من انتهاء الطلب.{% endif %}</p>
+    <h2 id="delete">عايز تشوف بياناتك أو تمسحها؟</h2>
+    <p>ابعتلنا في نفس المحادثة اللي طلبت منها، واكتب رقم الطلب، وهنرد عليك.</p>
+  </section>
+  <section class="panel" lang="en" dir="ltr">
+    <h2>Privacy policy (English)</h2>
+    <p>{{ shop.name }} collects your name, phone number, address, order details, the messages you send us on WhatsApp or Telegram, and the InstaPay transfer picture if you send one. Our bank also notifies us of the transfer: amount, time, reference and sometimes the payer's name.</p>
+    <p>We use this to prepare and deliver your order, to check that the deposit arrived, and to answer you. We do not sell it or use it for advertising. It is seen by our staff and by the companies that run the service for us: the hosting company, and WhatsApp (Meta) or Telegram for the messages, Google when the shop keeps its orders in Google Sheets{% if settings.anthropic_api_key %}, and Anthropic for automatic replies{% if settings.analysis_mode == "anthropic" %} and for reading the transfer picture{% endif %}{% endif %}.</p>
+    <p>Order details are kept as long as the shop needs them for delivery and its accounts.{% if settings.keep_photos_days %} Transfer pictures are deleted {{ settings.keep_photos_days }} days after the order is finished.{% endif %} To see or delete your data, write to us in the same chat with your order number.</p>
+  </section>
+  <p class="center"><a href="/" class="link">رجوع للمتجر</a></p>
+</main>
+{% endblock %}

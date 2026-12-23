@@ -1,0 +1,20 @@
+{% extends "admin_base.html" %}
+{% block title %}إنستا باي التجريبي — {{ shop.name }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1 class="panel-title">إنستا باي التجريبي</h1>
+  <p class="notice notice-sim">الصفحة دي بتمثّل تطبيق العميل. <b>مفيش فلوس حقيقية ومفيش اتصال بـ Kashier.</b> لما توافق هنا، النظام بيستقبل إشعار موقّع بنفس طريقة الإشعار الحقيقي.</p>
+  {% for r in requests %}
+  <div class="order-head">
+    <p><b dir="ltr">{{ r.order_number }}</b> · {{ r.amount_piastres | egp }}<br><span class="mono small" dir="ltr">{{ r.payer_address }}</span></p>
+    {% if r.status in ('pending', 'unknown') %}
+    <form method="post" action="/demo/instapay/{{ r.id }}" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button class="btn btn-small" name="answer" value="approve">موافقة ودفع</button>
+      <button class="btn btn-small" name="answer" value="decline">رفض</button>
+    </form>
+    {% else %}<span class="badge badge-{{ 'ok' if r.status == 'paid' else 'muted' }}">{{ {'paid': 'اتدفع', 'failed': 'ما كملش', 'review': 'محتاج مراجعة'}[r.status] }}</span>{% endif %}
+  </div>
+  {% else %}<p class="muted">مفيش طلبات دفع. ابعت عنوان زي test@instapay للبوت الأول.</p>{% endfor %}
+</section>
+{% endblock %}

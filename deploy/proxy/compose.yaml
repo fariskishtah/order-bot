@@ -1,0 +1,12 @@
+# The only program that listens to the internet. It gets and renews the free https certificates by itself.
+name: proxy
+services:
+  caddy:
+    image: caddy:2.11-alpine
+    restart: unless-stopped
+    ports: ["80:80", "443:443"]
+    volumes: ["./Caddyfile:/etc/caddy/Caddyfile:ro", "../../sites:/etc/caddy/sites:ro", "caddy-data:/data"]
+    networks: [shops]
+    logging: {options: {max-size: 5m, max-file: "3"}}
+networks: {shops: {name: shops, external: true}}
+volumes: {caddy-data: {}}

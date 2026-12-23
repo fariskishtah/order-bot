@@ -1,0 +1,222 @@
+{
+  "id": "scentOrderIntake",
+  "name": "Scent Maison 1 - New order",
+  "nodes": [
+    {
+      "id": "note",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -240
+      ],
+      "parameters": {
+        "content": "## New order\nThe website POSTs an order here and gets back the customer's Telegram link.\n\n**Try it:** run from *Test with sample order*.",
+        "width": 420,
+        "height": 200
+      }
+    },
+    {
+      "id": "order-from-website",
+      "name": "Order from website",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "scent-maison/new-order",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "scent-maison-new-order",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "scentMaisonHook1",
+          "name": "Scent Maison website key"
+        }
+      }
+    },
+    {
+      "id": "test-with-sample-order",
+      "name": "Test with sample order",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "sample-order",
+      "name": "Sample order",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ],
+      "parameters": {
+        "jsCode": "return [{ json: { body: {\n  external_id: 'sample-' + Date.now(),\n  name: 'عميل تجريبي',\n  phone: '01012345678',\n  address: 'عنوان تجريبي، القاهرة',\n  items: [{ sku: 'SM-OUD-100', quantity: 1 }],\n} } }];"
+      }
+    },
+    {
+      "id": "register-order",
+      "name": "Register order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/automation/orders",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "scentMaisonApi01",
+          "name": "Scent Maison app key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "id": "register-sample-order",
+      "name": "Register sample order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        460,
+        300
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/automation/orders",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "scentMaisonApi01",
+          "name": "Scent Maison app key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "reply-with-telegram-link",
+      "name": "Reply with Telegram link",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        -100
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "reply-order-not-accepted",
+      "name": "Reply order not accepted",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        720,
+        120
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "options": {
+          "responseCode": 502
+        },
+        "responseBody": "={{ JSON.stringify({ error: 'order_not_registered', detail: $json.error?.message ?? $json.error }) }}"
+      }
+    }
+  ],
+  "connections": {
+    "Order from website": {
+      "main": [
+        [
+          {
+            "node": "Register order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Test with sample order": {
+      "main": [
+        [
+          {
+            "node": "Sample order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sample order": {
+      "main": [
+        [
+          {
+            "node": "Register sample order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Register order": {
+      "main": [
+        [
+          {
+            "node": "Reply with Telegram link",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Reply order not accepted",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo"
+  }
+}

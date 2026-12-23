@@ -1,0 +1,47 @@
+# عميل تاني خيالي (محل هدوم)، علشان يبان إن نفس البرنامج بيشتغل لنشاط مختلف.
+name = "Luna Boutique"
+name_ar = "لونا بوتيك"
+business = "محل ملابس حريمي"
+tagline = "لبس مريح لكل يوم"
+order_prefix = "LB"
+max_quantity = 3
+demo = true
+
+[payment]
+deposit_egp = 200
+accounts = ["lunaboutique.demo@instapay"]
+holder_name = "Luna Boutique (DEMO)"
+
+[support]
+phone = ""
+hours = "كل يوم من 11 الصبح لـ 9 بالليل"
+
+[assistant]
+tone = "مرح وبسيط"
+
+[look]
+picture = "card"
+accent = "#8a4f7d"
+
+[[products]]
+sku = "LB-DRESS-M"
+name = "فستان كتان"
+name_en = "Linen Dress"
+size = "مقاس M"
+price_egp = 950
+description = "كتان خفيف، لون بيج"
+colors = ["#b89b7a", "#efe3d0"]
+
+[[products]]
+sku = "LB-SCARF"
+name = "طرحة قطن"
+name_en = "Cotton Scarf"
+size = "مقاس واحد"
+price_egp = 180
+description = "قطن ناعم، 6 ألوان"
+colors = ["#8a4f7d", "#e3c9de"]
+
+[[faq]]
+question = "ينفع أستبدل المقاس؟"
+answer = "أيوه، الاستبدال متاح خلال 14 يوم والقطعة بحالتها."
+keywords = ["استبدل", "استبدال", "المقاس مش"]

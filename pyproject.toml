@@ -1,0 +1,11 @@
+[project]
+name = "scent-maison-telegram-demo"
+version = "0.1.0"
+description = "Perfume order-confirmation assistant demo (Telegram + FastAPI + SQLite)"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+filterwarnings = ["ignore::DeprecationWarning:telegram.*"]

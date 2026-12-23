@@ -1,0 +1,48 @@
+{% extends "admin_base.html" %}
+{% block title %}الطلبات — {{ shop.name }}{% endblock %}
+{% block content %}
+<section class="cards" aria-label="ملخص">
+  {% for label, value, filter in cards %}
+  <a class="card {% if filter and active_filter == filter %}is-active{% endif %}" href="{{ '/admin?status=' ~ filter if filter else '/admin' }}">
+    <span class="card-value">{{ value }}</span>
+    <span class="card-label">{{ label }}</span>
+  </a>
+  {% endfor %}
+</section>
+<p class="metrics">{% for label, value in metrics %}<span>{{ label }}: <b>{{ value }}</b></span>{% endfor %}</p>
+
+<section class="panel">
+  <div class="panel-head">
+    <h1 class="section-title">الطلبات</h1>
+    {% if active_filter %}<a class="link" href="/admin">عرض الكل</a>{% endif %}
+  </div>
+  {% if orders %}
+  <div class="table-scroll">
+    <table class="table">
+      <thead><tr><th>رقم الطلب</th><th>العميل</th><th>الإجمالي</th><th>العربون</th><th>الحالة</th><th>وقت الطلب</th><th></th></tr></thead>
+      <tbody>
+        {% for o in orders %}
+        <tr>
+          <td dir="ltr" class="mono">{{ o.order_number }}</td>
+          <td>{{ o.customer_name }}{% if not o.bound %}<small class="muted"> · مش مربوط بالشات</small>{% endif %}</td>
+          <td>{{ o.total_piastres | egp }}</td>
+          <td>{{ o.deposit_piastres | egp }}</td>
+          <td>
+            <span class="badge badge-{{ o.status | lower }}">{{ STATUS_LABELS[o.status] }}</span>
+            {% if o.needs_staff_contact %}<span class="badge badge-warn">محتاج تواصل</span>{% endif %}
+            {% if o.failed_notifications %}<span class="badge badge-danger">رسالة فشلت</span>{% endif %}
+          </td>
+          <td>{{ o.created_at | cairo }}</td>
+          <td><a class="btn btn-small" href="/admin/orders/{{ o.id }}">فتح</a></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="hint">الأوقات بتوقيت القاهرة (Africa/Cairo).</p>
+  {% else %}
+  <p class="empty">مفيش طلبات لسه. اعمل طلب من <a class="link" href="/" target="_blank">المتجر</a>{% if shop.demo or settings.is_simulation %} أو شغّل البيانات التجريبية من <a class="link" href="/admin/demo">لوحة الديمو</a>{% endif %}.</p>
+  {% endif %}
+</section>
+{% endblock %}
+{% block scripts %}<script>setTimeout(() => { if (!document.hidden) location.reload(); }, 15000);</script>{% endblock %}

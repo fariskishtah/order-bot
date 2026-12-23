@@ -1,0 +1,35 @@
+{% extends "_base.html" %}
+{% block body_class %}admin{% endblock %}
+{% block body %}
+<header class="admin-header">
+  <div class="wrap admin-header-inner">
+    <a class="wordmark small" href="/admin"><span class="wordmark-en">{{ shop.name | upper }}</span><span class="wordmark-ar">لوحة الطلبات</span></a>
+    <nav class="admin-nav" aria-label="لوحة التحكم">
+      <a href="/admin">الطلبات</a>
+      <a href="/admin/sheet">شيت الطلبات</a>
+      {% if shop.demo or settings.is_simulation %}<a href="/admin/demo">لوحة الديمو</a>{% endif %}
+      {% if settings.kashier_mode == "simulation" %}<a href="/demo/instapay">إنستا باي التجريبي</a>{% endif %}
+      <a href="/" target="_blank" rel="noopener">المتجر</a>
+      <form method="post" action="/admin/logout" class="inline"><input type="hidden" name="csrf" value="{{ csrf }}"><button type="submit" class="link-button">خروج</button></form>
+    </nav>
+  </div>
+  <div class="wrap status-strip">
+    {% if settings.is_simulation %}
+      <span class="badge badge-sim" title="القيم مختارة من لوحة الديمو، ومش مقروءة من الصورة">Demo: simulated extraction — استخراج محاكاة</span>
+    {% else %}
+      <span class="badge badge-real">{% if settings.analysis_mode == 'local' %}قراءة حقيقية بالـ AI على الجهاز{% else %}تحليل حقيقي: {{ settings.vision_model }}{% endif %}</span>
+    {% endif %}
+    <span class="badge {{ 'badge-real' if settings.brain_name else 'badge-muted' }}">{{ 'الردود: ' ~ (settings.brain_name or 'جاهزة') }}</span>
+    {% if settings.kashier_on %}<span class="badge {{ "badge-real" if settings.kashier_mode == "live" else "badge-sim" }}">{{ {"simulation": "الدفع: تجربة على الجهاز", "test": "الدفع: Kashier تجريبي", "live": "الدفع: Kashier حقيقي"}[settings.kashier_mode] }}</span>{% endif %}
+    {% if settings.whatsapp_on %}<span class="badge badge-ok">واتساب مفتوح</span>{% endif %}
+    {% if telegram == "connected" %}<span class="badge badge-ok">تيليجرام متصل</span>
+    {% elif telegram == "missing_token" %}<span class="badge badge-warn">تيليجرام غير مفعّل (مفيش توكن)</span>
+    {% elif telegram == "error" %}<span class="badge badge-danger">تيليجرام مش قادر يتصل — راجع اللوج</span>
+    {% else %}<span class="badge badge-muted">تيليجرام متوقف</span>{% endif %}
+  </div>
+</header>
+<main class="wrap admin-main">
+  {% if flash %}<p class="notice notice-{{ 'error' if flash.kind == 'error' else 'ok' }}" role="status">{{ flash.message }}</p>{% endif %}
+  {% block content %}{% endblock %}
+</main>
+{% endblock %}

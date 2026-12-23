@@ -1,0 +1,18 @@
+# One shop. Each shop is its own project with its own Telegram bot, .env and data folder; all of them stand behind deploy/proxy.
+# Started by deploy/on-server.sh, which sets CLIENT and SHOP_HOST.
+name: "shop-${CLIENT:?}"
+services:
+  shop:
+    image: order-bot
+    build: {context: .., dockerfile: deploy/Dockerfile}
+    restart: unless-stopped
+    environment: {CLIENT: "${CLIENT:?}", PUBLIC_URL: "https://${SHOP_HOST:?}"}
+    volumes:
+      - "/opt/shop-data/${CLIENT}:/data"  # outside the project, or building the image would try to read it
+      - "../clients/${CLIENT}/.env:/srv/clients/${CLIENT}/.env:ro"  # read by the app itself, so `docker inspect` shows no secrets
+    networks: {shops: {aliases: ["shop-${CLIENT}"]}}
+    mem_limit: 900m
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    logging: {options: {max-size: 5m, max-file: "3"}}
+networks: {shops: {name: shops, external: true}}

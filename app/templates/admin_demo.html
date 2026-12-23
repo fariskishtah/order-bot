@@ -1,0 +1,89 @@
+{% extends "admin_base.html" %}
+{% block title %}لوحة الديمو — {{ shop.name }}{% endblock %}
+{% block content %}
+<section class="panel demo-panel">
+  <p class="eyebrow">DEMO CONTROLS</p>
+  <h1 class="section-title">لوحة التحكم في العرض</h1>
+  <p>الأدوات دي للعرض التقديمي بس. مفيش حاجة هنا بتلمس فلوس حقيقية.</p>
+</section>
+
+{% if shop.demo and not settings.is_simulation %}
+<section class="panel">
+  <h2 class="panel-title">جولة العرض</h2>
+  <p class="small">بعد ما تعمل طلب وتفتح البوت: نزّل إيصال، ابعته للبوت، وبعدها دوس «الفلوس وصلت».</p>
+  <h3>١. إيصال وهمي</h3>
+  <form method="post" action="/admin/demo/receipt">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn btn-dark" name="kind" value="good">إيصال سليم</button>
+    <button class="btn" name="kind" value="low">مبلغ ناقص</button>
+    <button class="btn" name="kind" value="other">مستلم غلط</button>
+    <button class="btn" name="kind" value="old">تاريخ قديم</button>
+  </form>
+  <h3>٢. رسالة البنك</h3>
+  <form method="post" action="/admin/demo/money">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <button class="btn btn-dark">الفلوس وصلت</button>
+  </form>
+  <p class="hint">بيبعت رسالة بنك وهمية لآخر إيصال نزّلته، من خلال n8n، زي ما موبايل صاحب المحل بيعمل.</p>
+</section>
+{% endif %}
+
+<div class="grid-2">
+  <section class="panel">
+    <h2 class="panel-title">سيناريو التحليل المحاكي</h2>
+    {% if settings.is_simulation %}
+      <p class="notice notice-sim">في وضع المحاكاة، الصورة <b>مش بتتقري</b>. التطبيق بيستخدم القيم الخاصة بالسيناريو اللي هتختاره هنا. فحص التكرار (رقم العملية وبصمة الصورة) بيشتغل فعلًا على قاعدة البيانات.</p>
+      <form method="post" action="/admin/demo/scenario">
+        <input type="hidden" name="csrf" value="{{ csrf }}">
+        <fieldset class="scenarios">
+          <legend class="sr-only">السيناريو</legend>
+          {% for key, s in scenarios.items() %}
+          <label class="scenario {% if current_scenario == key %}is-current{% endif %}">
+            <input type="radio" name="scenario" value="{{ key }}" {% if current_scenario == key %}checked{% endif %} required>
+            <span><b>{{ s.label_ar }}</b><br><small dir="ltr">{{ s.label_en }} · {{ s.fixture }}</small></span>
+          </label>
+          {% endfor %}
+        </fieldset>
+        <button type="submit" class="btn btn-dark">اختار السيناريو</button>
+      </form>
+      {% if not current_scenario %}<p class="notice notice-warn">مفيش سيناريو مختار. أي صورة هتوصل هتروح للمراجعة اليدوية من غير بيانات مستخرجة.</p>{% endif %}
+    {% else %}
+      <p class="notice notice-ok">وضع التحليل الحقيقي شغال ({{ settings.vision_model }}). السيناريوهات متاحة بس في وضع المحاكاة.</p>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">صور تحويل تجريبية</h2>
+    <p class="small">صور مصنوعة ومكتوب عليها «DEMO — NOT A REAL TRANSFER». نزّلها وابعتها للبوت من تيليجرام.</p>
+    <ul class="fixtures">
+      {% for f in fixtures %}<li><a class="link" href="/admin/fixtures/{{ f }}" download dir="ltr">{{ f }}</a></li>{% else %}<li class="muted">مفيش صور. شغّل: <code dir="ltr">python -m app.manage make-fixtures</code></li>{% endfor %}
+    </ul>
+    <form method="post" action="/admin/demo/fixtures">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit" class="btn btn-small">اعمل نسخ جديدة (بصمة جديدة)</button>
+    </form>
+    <p class="hint">إرسال نفس الملف لطلبين مختلفين بيظهر فحص «الصورة مكررة». النسخ الجديدة بتتفادى ده.</p>
+  </section>
+</div>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2 class="panel-title">بيانات تجريبية</h2>
+    <p class="small">بيعمل طلب مؤكد قديم برقم عملية <code dir="ltr">IPN-DEMO-770031</code> (علشان سيناريو «رقم عملية مستخدم قبل كده»)، وطلب تاني مستني العميل. كله بأسماء وأرقام خيالية.</p>
+    <form method="post" action="/admin/demo/seed">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <button type="submit" class="btn">ازرع البيانات التجريبية</button>
+    </form>
+  </section>
+
+  <section class="panel danger-zone">
+    <h2 class="panel-title">مسح الديمو</h2>
+    <p class="small">بيمسح كل الطلبات التجريبية وصورها وسجلاتها ورسائلها. مش بيمسح أي حاجة غير مُعلّمة كديمو. مفيش رجوع.</p>
+    <form method="post" action="/admin/demo/reset" onsubmit="return confirm('متأكد؟ هيتمسح كل بيانات الديمو.');">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="field"><span>اكتب <code dir="ltr">RESET</code> للتأكيد</span><input name="confirm_text" dir="ltr" autocomplete="off" required pattern="RESET"></label>
+      <button type="submit" class="btn btn-danger">امسح بيانات الديمو</button>
+    </form>
+  </section>
+</div>
+{% endblock %}

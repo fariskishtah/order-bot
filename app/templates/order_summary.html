@@ -1,0 +1,53 @@
+{% extends "_base.html" %}
+{% block title %}طلب {{ order.order_number }} — {{ shop.name }}{% endblock %}
+{% block body_class %}store{% endblock %}
+{% block body %}
+<header class="store-header">
+  <div class="wrap">
+    <a class="wordmark" href="/"><span class="wordmark-en">{{ shop.name | upper }}</span><span class="wordmark-ar">{{ shop.name_ar }}</span></a>
+  </div>
+</header>
+<main class="wrap narrow">
+  <section class="panel summary">
+    <p class="eyebrow">تم استلام طلبك</p>
+    <h1 class="order-number" dir="ltr">{{ order.order_number }}</h1>
+    <ul class="line-items">
+      {% for i in items %}
+      <li><span>{{ i.name }} <small>{% if i.size_label %}({{ i.size_label }}) {% endif %}× {{ i.quantity }}</small></span><strong>{{ i.line_total_piastres | egp }}</strong></li>
+      {% endfor %}
+    </ul>
+    <dl class="totals">
+      <div><dt>الإجمالي</dt><dd>{{ order.total_piastres | egp }}</dd></div>
+      <div class="highlight"><dt>العربون المطلوب</dt><dd>{{ order.deposit_piastres | egp }}</dd></div>
+      {% if paid and order.status != 'CONFIRMED' %}
+      <div><dt>وصل من العربون</dt><dd>{{ paid | egp }}</dd></div>
+      <div class="highlight"><dt>فاضل من العربون</dt><dd>{{ [order.deposit_piastres - paid, 0] | max | egp }}</dd></div>
+      {% endif %}
+      <div><dt>الباقي عند الاستلام</dt><dd>{{ remaining | egp }}</dd></div>
+    </dl>
+    <p class="status-line">الحالة: <span class="badge badge-{{ order.status | lower }}">{{ STATUS_LABELS[order.status] }}</span></p>
+
+    {% if order.status == 'CONFIRMED' %}
+    <p class="notice">طلبك اتأكد ✅ هنكلمك على رقمك قبل التوصيل.</p>
+    {% elif order.status == 'CANCELLED' %}
+    <p class="notice notice-warn">الطلب ده اتلغى. لو كنت حوّلت العربون، ابعت صورة التحويل في نفس الشات.</p>
+    {% else %}
+    <div class="next-step">
+      <h2>الخطوة الجاية: {{ "واتساب" if whatsapp_link else "تيليجرام" }}</h2>
+      <p>{% if whatsapp_link %}افتح الشات ودوس <b>إرسال</b> من غير ما تغيّر الرسالة المكتوبة.{% else %}افتح البوت واضغط <b>Start</b>.{% endif %} هيبعتلك ملخص الطلب{% if settings.kashier_on %}، وبعدها تبعت عنوان إنستا باي بتاعك ويوصلك طلب دفع العربون.{% else %} وتعليمات تحويل العربون، وبعدها تبعت صورة التحويل هناك.{% endif %}</p>
+      {% if whatsapp_link %}
+        <a class="btn btn-whatsapp btn-block" href="{{ whatsapp_link }}" target="_blank" rel="noopener">كمّل على واتساب</a>
+        <p class="hint">الكود اللي في الرسالة خاص بطلبك. متشاركوش مع حد.</p>
+      {% elif telegram_link %}
+        <a class="btn btn-telegram btn-block" href="{{ telegram_link }}" target="_blank" rel="noopener">كمّل على تيليجرام</a>
+        <p class="hint">الرابط ده خاص بطلبك. متشاركوش مع حد.</p>
+      {% else %}
+        <p class="notice notice-warn">البوت مش متوصل دلوقتي (اسم البوت مش متظبط). اطلب من فريق العرض يظبط TELEGRAM_BOT_TOKEN.</p>
+      {% endif %}
+    </div>
+    <script>setTimeout(function () { location.reload(); }, 30000);</script>
+    {% endif %}
+  </section>
+  <p class="center"><a href="/" class="link">رجوع للمتجر</a></p>
+</main>
+{% endblock %}

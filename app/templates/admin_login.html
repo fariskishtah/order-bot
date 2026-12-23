@@ -1,0 +1,16 @@
+{% extends "_base.html" %}
+{% block title %}دخول الموظفين — {{ shop.name }}{% endblock %}
+{% block body_class %}admin{% endblock %}
+{% block body %}
+<main class="wrap narrow login">
+  <section class="panel">
+    <p class="wordmark"><span class="wordmark-en">{{ shop.name | upper }}</span><span class="wordmark-ar">دخول الموظفين</span></p>
+    {% if error %}<p class="notice notice-error" role="alert">{{ error }}</p>{% endif %}
+    <form method="post" action="/admin/login">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="field"><span>كلمة السر</span><input type="password" name="password" autocomplete="current-password" required autofocus></label>
+      <button type="submit" class="btn btn-dark btn-block">دخول</button>
+    </form>
+  </section>
+</main>
+{% endblock %}

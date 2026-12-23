@@ -1,0 +1,14 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.env
+data/
+.DS_Store
+clients/*/data/
+clients/*/.env
+
+# The owner's own shop: a real phone number, InstaPay address and QR. It moves by hand, never through GitHub.
+clients/payment-test/
+*.sqlite3*
+.claude/

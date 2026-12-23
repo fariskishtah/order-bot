@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>تصميم تأكيد الدفع بإنستا باي</title>
+<style>
+:root{--ivory:#faf7f0;--paper:#fffdf8;--ink:#24221f;--ink2:#5d574e;--line:#e4dccb;--gold:#86652c;--soft:#f3ead8;--ok:#2f6b4a;--okbg:#e4f0e8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font:17px/1.75 "SF Arabic","Geeza Pro",Tahoma,system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:0 24px 80px}
+header{padding:56px 0 24px}
+h1{font-size:38px;line-height:1.3;margin:0 0 10px}
+h2{font-size:27px;margin:0 0 6px}
+h3{font-size:19px;margin:28px 0 6px}
+p{margin:0 0 12px}
+.lead{font-size:20px;color:var(--ink2);max-width:46em}
+nav{position:sticky;top:0;background:var(--ivory);border-bottom:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:6px 20px;z-index:2}
+nav a,.go{color:var(--gold);font-weight:600;text-decoration:none}
+nav a:hover,.go:hover{text-decoration:underline}
+section{padding-top:56px;scroll-margin-top:30px}
+.muted{color:var(--ink2)}
+table{width:100%;border-collapse:collapse;margin:14px 0;background:var(--paper)}
+th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:15px;color:var(--ink2)}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:18px 0}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:42px 1fr;gap:0 14px;padding:16px 0;border-bottom:1px solid var(--line)}
+ol.steps>li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700}
+.say{color:var(--ok);margin:4px 0 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.flow span{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.flow .key{background:var(--soft);border-color:#d8c39a;font-weight:600}
+.flow i{font-style:normal;color:var(--gold)}
+.note{background:var(--soft);border-radius:10px;padding:14px 18px;margin:16px 0}
+.good{background:var(--okbg)}
+bdi,code{direction:ltr;unicode-bidi:isolate}
+code{font:15px ui-monospace,Menlo,monospace}
+ul{padding-inline-start:22px;margin:8px 0}
+.scroll{overflow-x:auto}
+@media(max-width:640px){h1{font-size:30px}body{font-size:16px}}
+@media print{nav{display:none}section{break-before:page;padding-top:0}body{background:#fff}}
+.num{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}.num div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 18px;flex:1 1 180px}.num b{display:block;font-size:30px}.eq{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0}.no{color:#9a3b26}
+table{font-size:16px}@media print{section{break-before:auto}tr{break-inside:avoid}}</style></head><body><main>
+<header><h1>تأكيد الدفع بإنستا باي: البحث والتصميم</h1>
+<p class="lead">إزاي البوت بيعرف مين دفع، وبيعمل إيه في كل حالة، والأدمن دوره إيه. آخر تحديث 23 ديسمبر 2026.</p></header>
+<nav><a href="#result">النتيجة</a><a href="#others">غيرنا</a><a href="#how">المعادلات</a><a href="#flow">الـ workflow</a><a href="#cases">الحالات</a><a href="#admin">الأدمن</a><a href="#deliver">التسليم</a><a href="#limits">اللي مش مضمون</a></nav>
+
+<section id="result"><h2>النتيجة</h2>
+<p>جرّبنا الكود الحقيقي على 1000 يوم شغل متخيّل: عملاء بيقسّموا الدفع، وبينسوا الصور، وبيتأخروا، ونصّابين، ورسايل بنك بتضيع.</p>
+<div class="num">
+<div><b>70%</b>من اللي دفعوا اتأكدوا لوحدهم بالإعداد العادي (1,005 من 1,438)</div>
+<div><b>95%</b>مع "المبلغ المميز" لكل طلب (2,069 من 2,176)</div>
+<div><b>صفر</b>طلب اتأكد غلط مع المبلغ المميز. ومن غيره: طلب واحد</div>
+</div>
+<p>الباقيين اللي دفعوا ما ضاعوش: كلهم وصلوا للأدمن بزرار. والغلطة الوحيدة كانت نصّاب بعت صورة مزوّرة في نفس الوقت اللي واحد غريب حوّل فيه نفس المبلغ بالظبط. المبلغ المميز بيقفل الباب ده.</p>
+<p class="muted">الأرقام دي من محاكاة، مش من محل حقيقي. الحالات الصعبة فيها أكتر من الطبيعي عن قصد. تقدر تعيدها: <code>python tools/simulate_day.py 200 --unique</code></p>
+<div class="note"><b>المبلغ المميز:</b> بدل ما كل العملاء يدفعوا 100، كل طلب مفتوح يطلب رقم مختلف: 101 و102 و103. الزيادة مخصومة من الباقي، فالعميل ما بيدفعش أكتر. متبني وجاهز، ومقفول لحد ما تختاره: <code>UNIQUE_DEPOSIT=true</code>. وفي نوع تاني بالقروش (100.11 و100.12): <code>UNIQUE_DEPOSIT=piastres</code>. قبل ما تفتحه جرّب تحويل حقيقي بقروش، والمحافظ بتبعت جنيهات صحيحة بس.</div>
+</section>
+
+<section id="others"><h2>غيرنا بيعملها إزاي</h2><div class="scroll"><table><tr><th>مين</th><th>بيعملها إزاي</th><th>خدنا إيه</th><th>سبنا إيه</th></tr><tr><td><a class="go" href="https://github.com/medaesam/velra-pay">velra-pay</a> (مصري)</td><td>رسالة البنك من الآيفون، ويطابق المبلغ واسم اللي حوّل</td><td>اسم المحوّل، وإن كل رقم عملية يتحسب مرة</td><td>تأكيد باسم واحد متشابه: غلّط عندنا في المحاكاة</td></tr><tr><td><a class="go" href="https://github.com/Ziadtareks/paysync-gateway">paysync-gateway</a></td><td>رقم العملية مع المبلغ، ولو في شك يروح لبني آدم</td><td>نفس الترتيب، والمطابقة المتأخرة</td><td>حد أقصى للتأكيد: العربون عندنا ثابت</td></tr><tr><td><a class="go" href="https://github.com/NexoraAgency-EG/instapay-gateway">instapay-gateway</a></td><td>قروش مختلفة لكل طلب (100.07)</td><td>فكرة إن كل طلب ليه مبلغ لوحده</td><td>القروش نفسها، لأن <a class="go" href="https://sms.blast-media.net/blog/payment-link-bio-instagram-tiktok?lang=en">مصدر</a> بيقول إن إنستا باي ما بيبعتهاش. عملناها بالجنيه</td></tr><tr><td><a class="go" href="https://github.com/unixipher/paymentgateway">paymentgateway</a> (الهند)</td><td>مبلغ مميز، واسم المحوّل يفصل بين اتنين</td><td>الاسم يفصل لو طابق واحد بس</td><td>—</td></tr><tr><td><a class="go" href="https://github.com/mohamed-khairy-5i/paysmart-ai">paysmart-ai</a></td><td>n8n مع ذكاء اصطناعي يقرا الصورة</td><td>الدفع الناقص والمتكرر</td><td>الاعتماد على الصورة: صاحبه نفسه بيقول إنها ما تثبتش إن الفلوس وصلت</td></tr><tr><td><a class="go" href="https://www.wapify.store/app/docs/automations/instapay-deposit">Wapify</a></td><td>الموظف يكتب المبلغ اللي وصل بإيده</td><td>اللي يبعت صورة بعد الميعاد طلبه يرجع خلال أسبوع</td><td>التأكيد اليدوي لكل طلب</td></tr><tr><td><a class="go" href="https://github.com/Oluwadamilola04/WhatsApp-Ordering-Agent-with-Human-Verified-Payment-Confirmation">WhatsApp agent</a></td><td>الأدمن يوافق بزرار</td><td>الأزرار في الشات</td><td>عيبه المكتوب عنده: لو الأدمن ما ردّش، الطلب يقف</td></tr><tr><td><a class="go" href="https://maestr.com/instapay/">Maestr</a> (مصر، من سبتمبر 2026)</td><td>شركة بتقول إنها مرخصة من البنك المركزي. بتطابق التحويل بسجل البنك وتبلّغ نظامك</td><td>نفس قاعدتنا بالظبط: التأكيد من البنك، مش من الصورة. واللي يتأخر يروح للمراجعة</td><td>بتطلب أوراق النشاط وحساب بنك للشركة، ومش كاتبة رسومها</td></tr><tr><td><a class="go" href="https://byteflowailabs.com/blog/verify-bkash-payments-automatically-n8n">bKash + n8n</a> (بنجلاديش)</td><td>رقم العملية من رسالة الموبايل، ولو ما طابقش ينبّه الموظف</td><td>نفس الفكرة</td><td>—</td></tr></table></div>
+<p>الخلاصة: الأنظمة الجد كلها بتعتمد على <b>رسالة البنك</b>، مش على الصورة. والفرق بينها في اللي بيحصل لما يبقى في شك.</p></section>
+
+<section id="how"><h2>المعادلات</h2>
+<div class="eq"><b>الباقي</b> = العربون − مجموع التحويلات اللي اتحسبت للطلب<br>الباقي صفر ← الطلب يتأكد</div>
+<p>البوت بيدوّر على صاحب كل تحويل بالترتيب ده. أول واحدة تنفع بتكسب:</p>
+<ol class="steps">
+<li><div><b>رقم العملية</b><br>الرقم في الصورة = الرقم في رسالة البنك. دي أقوى حاجة.</div></li>
+<li><div><b>نفس الشخص</b><br>دفع جزء قبل كده، والفرق بين التحويلين 5 دقايق أو أقل. أو المبلغ = الباقي بالظبط خلال 24 ساعة.</div></li>
+<li><div><b>المبلغ والوقت</b><br>المبلغ في الصورة = مبلغ البنك، والوقت قريب، <b>و</b>مفيش عميل تاني ممكن يكون هو اللي حوّل.</div></li>
+<li><div><b>الاسم</b><br>3 أسماء أو أكتر مطابقين بنفس الترتيب، والمبلغ مظبوط. اسمين بس مش كفاية، "محمد أحمد" كتير.</div></li>
+<li><div><b>المبلغ المميز</b><br>مبلغ ما اتطلبش من حد غيره.</div></li>
+</ol>
+<p>لو ولا واحدة نفعت، البوت ما بيخمّنش. بيسأل العميل أو الأدمن.</p></section>
+
+<section id="flow"><h2>الـ workflow</h2>
+<h3>الطلب</h3><div class="flow"><span>الموقع</span> <i>←</i> <span>n8n: طلب جديد</span> <i>←</i> <span>البرنامج</span> <i>←</i> <span>العميل يفتح البوت</span> <i>←</i> <span>يحوّل على إنستا باي</span></div>
+<h3>الفلوس</h3><div class="flow"><span>رسالة البنك على الموبايل</span> <i>←</i> <span>البرنامج يقراها</span> <i>←</i> <span class="key">مين صاحبها؟</span> <i>←</i> <span class="key">مؤكد / فاضل كذا / الأدمن</span></div>
+<h3>المتابعة</h3><div class="scroll"><table><tr><th>workflow في n8n</th><th>بيشتغل إمتى</th><th>بيعمل إيه</th></tr><tr><td>1 - New order</td><td>مع كل طلب من الموقع</td><td>يسجّله ويرجّع لينك البوت</td></tr><tr><td>2 - Reminders and expiry</td><td>كل 5 دقايق</td><td>تذكير بعد 45 دقيقة، وإلغاء بعد 24 ساعة لو مفيش صورة ولا فلوس</td></tr><tr><td>3 - Staff alerts</td><td>كل دقيقة</td><td>يعيد المطابقة، وينبّه الأدمن بالمهم بس</td></tr><tr><td>4 - Money received</td><td>مع كل رسالة بنك (أندرويد)</td><td>يسجّل التحويل ويأكد</td></tr><tr><td>6 - Twice a day summary</td><td>12 الظهر و8 بالليل</td><td>ملخص، وكشف التحويلات، والقرارات المستنية بأزرارها</td></tr></table></div>
+<p class="muted">القرار نفسه جوه البرنامج مش في n8n، علشان تحويل واحد ما يتحسبش مرتين لو حاجتين حصلوا في نفس اللحظة. وكل نداء بيتعاد 3 مرات لو فشل.</p></section>
+
+<section id="cases"><h2>كل حالة والحل</h2><div class="scroll"><table><tr><th>الحالة</th><th>البوت يعمل إيه</th></tr><tr><td>حوّل 4 وبعدين 1 خلال 5 دقايق، من نفس الشخص</td><td>يجمعهم ويأكد لوحده، من غير صورة تانية</td></tr><tr><td>حوّل على 3 مرات (3 وبعدين 1 وبعدين 1)</td><td>يجمعهم كلهم</td></tr><tr><td>دفع جزء ونسي الباقي</td><td>تذكير يقوله وصل كام وفاضل كام، وفيه زرار الدفع. والطلب ما يتلغيش لوحده طول ما فيه فلوس</td></tr><tr><td>حوّل الباقي بعد ساعات من نفس الشخص</td><td>يتحسب لو المبلغ هو الباقي بالظبط، لحد 24 ساعة</td></tr><tr><td>الباقي جه من حساب حد تاني</td><td>يطلب صورته، لأن الاسم مختلف</td></tr><tr><td>بعت صورتين ورا بعض</td><td>الاتنين يتقبلوا، حتى لو الطلب بيتراجع. الحد 8 صور للطلب</td></tr><tr><td>رقم العملية مش ظاهر في الصورة</td><td>المبلغ والوقت، بشرط إن محدش تاني ممكن يكون هو اللي حوّل</td></tr><tr><td>حوّل ونسي يبعت صورة</td><td>يتأكد لو 3 أسماء مطابقة، أو لو المبلغ المميز بتاعه لوحده. غير كده تنبيه للأدمن بزرار</td></tr><tr><td>كتب رقم العملية من غير صورة</td><td>يتأكد لو البنك بعت نفس الرقم. ولو الرقم بتاع حد تاني، يترفض. وأقصى 5 أرقام غلط</td></tr><tr><td>وصل "طلب تحويل" مش تحويل</td><td>ما يتحسبش فلوس. دي كانت غلطة عندنا واتصلّحت</td></tr><tr><td>عميلين دفعوا نفس المبلغ في نفس الوقت</td><td>الاسم أو المبلغ المميز يفصل. لو مفيش، يسأل العميل على رقم العملية</td></tr><tr><td>حوّل من حساب جوزها أو أخوها</td><td>عادي، الاسم المختلف ما بيرفضش الطلب</td></tr><tr><td>حوّل زيادة</td><td>يتأكد، والزيادة تتخصم من الباقي. ولو نفس الشخص حوّل تاني بعد التأكيد، الأدمن يعرف</td></tr><tr><td>صورة متفبركة</td><td>ما تأكدش، لأن مفيش فلوس وصلت</td></tr><tr><td>صورة أو رقم عملية مستخدمين قبل كده</td><td>بني آدم هو اللي يقرر، دايمًا</td></tr><tr><td>البنك بيكتب رسالته بصيغة مختلفة</td><td>بيقرا كذا صيغة: تاريخ من غير سنة، أو من غير تاريخ خالص، أو رسالة محفظة. ولو ما قدرش يقرا رسالة فيها فلوس داخلة، ينبّه الأدمن</td></tr><tr><td>البنك بعت "رد مبلغ" أو "عكس عملية"</td><td>مش بتتحسب دفع</td></tr><tr><td>الطلب اتلغى بالوقت، والعميل دفع متأخر</td><td>الصورة ترجّع الطلب خلال 7 أيام. اللي لغاه موظف ما بيرجعش</td></tr><tr><td>ضغط على زرار الطلب مرتين</td><td>طلب واحد</td></tr><tr><td>رسايل البنك وقفت</td><td>لو عميلين بعتوا صور سليمة ومفيش رسايل، تنبيه إن موبايل البنك فيه مشكلة</td></tr><tr><td>n8n وقف</td><td>البرنامج يعمل شغله بنفسه بعد 5 دقايق، وينبّهك</td></tr><tr><td>البرنامج اتقفل وهو بيقرا صورة</td><td>لما يفتح، الطلب يروح للأدمن. ورسالة التأكيد اللي ما اتبعتتش تتبعت</td></tr><tr><td>فلوس دخلت حسابك ومالهاش علاقة بالمحل</td><td>ما بيبلّغش عنها غير لو مبلغها قريب من طلب مستني. واسم صاحبها يتمسح بعد يومين</td></tr></table></div></section>
+
+<section id="admin"><h2>الأدمن يعمل إيه</h2>
+<p><b>مرتين في اليوم، دقيقتين كل مرة.</b> الملخص بيوصله على تليجرام الساعة 12 و8:</p>
+<ul><li>يفتح إنستا باي ويقارن بكشف التحويلات. لو سطر مش موجود في الحساب، ما يشحنش طلبه. دي اللي بتكشف رسالة بنك مزوّرة.</li>
+<li>يدوس على زرار لكل طلب مستني: "الفلوس وصلت"، أو "اطلب صورة تانية"، أو "الصورة".</li></ul>
+<h3>ولو ما ردّش؟</h3>
+<div class="scroll"><table><tr><th>بعد</th><th>اللي بيحصل</th></tr><tr><td>على طول، أو 10 دقايق لو مستنيين رسالة البنك</td><td>تنبيه للأدمن بأزرار</td></tr><tr><td>ساعة</td><td>تذكير واحد للأدمن، ورسالة للعميل إن طلبه لسه بيتراجع وما يحوّلش تاني</td></tr><tr><td>12 الظهر أو 8 بالليل</td><td>يرجع يظهر في الملخص لحد ما حد يقرر</td></tr></table></div>
+<p>الطلب اللي فلوسه وصلت وواضح صاحبها <b>مش محتاج الأدمن خالص</b>. لكن سكوت الأدمن عمره ما يأكد طلب مفيش فلوس وصلت عليه، ولا يلغي طلب العميل بعت صورته.</p></section>
+
+<section id="deliver"><h2>قبل ما تسلّم لعميل</h2>
+<ol class="steps">
+<li><div><b>جهاز شغال على طول</b><br>سيرفر، مش لابتوب. لو البرنامج وقف أكتر من 24 ساعة، تليجرام بيمسح الرسايل اللي ما اتقرتش.</div></li>
+<li><div><b>رسايل البنك</b><br>موبايل على الشاحن وعليه نت، ويتجرب بتحويل 5 جنيه حقيقي. ولو العميل عنده سجل تجاري، اسأل الأول شركة مرخصة زي <a class="go" href="https://maestr.com/instapay/">Maestr</a> أو Kashier: ساعتها مفيش موبايل يقف، ولا رسالة تتزوّر. ده كلام مواقعهم، ولسه ما جربناهوش.</div></li>
+<li><div><b>رسالة بنك العميل</b><br>كل بنك صياغته مختلفة. جرّب رسالة حقيقية من بنكه قبل التشغيل.</div></li>
+<li><div><b>أسبوع مراقبة</b><br>الأدمن يراجع كل تأكيد في أول أسبوع، ويقارنه بالبنك.</div></li>
+<li><div><b>جرس إنذار من بره</b><br>لو الجهاز نفسه وقف، مفيش حاجة جواه تقدر تقولك. حط لينك من خدمة مراقبة زي healthchecks.io في <code>HEARTBEAT_URL</code>، وهي تبعتلك لو البوت سكت.</div></li>
+<li><div><b>نسخة احتياطية بره الجهاز</b><br>في نسخة يومية أوتوماتيك لآخر 14 يوم، بس على نفس الجهاز.</div></li>
+<li><div><b>بيانات العملاء</b><br>قانون 151 لسنة 2020 بقى ليه لايحة تنفيذية، والمهلة خلصت أول نوفمبر 2026 (<a class="go" href="https://e-cens.com/blog/egypt-data-protection-law-compliance-guide/">ملخص</a>). اسأل محامي عن الترخيص. ولمسح الصور القديمة لوحدها: <code>KEEP_PHOTOS_DAYS=90</code></div></li>
+</ol></section>
+
+<section id="limits"><h2>اللي لسه مش مضمون</h2>
+<ul>
+<li><b>رسالة بنك مزوّرة:</b> اسم مرسل الـ SMS ممكن يتزوّر (<a class="go" href="https://hackernoon.com/sms-spoofing-used-to-swindle-retailers-merchants-c4023c7d8dbd">مثال</a>). الحماية هي مقارنة كشف اليوم بإنستا باي قبل الشحن.</li>
+<li><b>طريق واحد لرسالة البنك:</b> في التجربة الحالية الرسالة بتعدّي على الآيفون وبعدين الماك. لو واحد فيهم وقف، التأكيد يستنى. الأوتوماتيك على الآيفون نفسه <a class="go" href="https://discussions.apple.com/thread/256228018">ناس اشتكت</a> إنه بيقف والموبايل مقفول. وعلى الأندرويد كمان في <a class="go" href="https://gitlab.com/pierreduchemin/smsforward/-/issues/49">برامج بتقف بعد كام يوم</a>. علشان كده في تنبيه لما رسايل البنك تسكت.</li>
+<li><b>القروش في إنستا باي:</b> المصادر مختلفة: واحد غير رسمي بيقول إنها ما بتتبعتش، وخدمة <a class="go" href="https://cashlyeg.me/">Cashly</a> شغالة بيها. الحكم بتحويل حقيقي.</li>
+<li><b>رسايل البنوك التانية:</b> بنقرا أمثلة CIB والمشرق والأهلي من مشاريع منشورة، مش من موبايل حقيقي. ومالقيناش أمثلة لـ QNB وHSBC وAlexbank.</li>
+<li><b>المرتجعات:</b> رد الفلوس للعميل لسه يدوي.</li>
+<li><b>واتساب:</b> لسه مش متوصل. جرّبناه على نسخة مؤقتة ونجح. التفاصيل في <a class="go" href="whatsapp-plan-ar.html">خطة الواتساب</a>.</li>
+<li><b>البحث:</b> اعتمدنا على GitHub ومواقع الشركات وكلام فيديوهات يوتيوب المكتوب. تيك توك بيفتح الفيديو والهاشتاج، بس البحث بالكلام طالب تسجيل دخول، وReddit مقفول على البحث، وفيسبوك ولينكدإن طلع منهم قليل.</li>
+</ul></section>
+
+<section id="sources"><h2>مصادر تانية</h2><ul>
+<li>فيديوهات: <a class="go" href="https://www.youtube.com/watch?v=FFAgnGLsKAA">مطابقة البنك في n8n</a>، <a class="go" href="https://www.youtube.com/watch?v=TuPDqSNct5A">مطابقة الطلبات والمدفوعات</a>، <a class="go" href="https://www.youtube.com/watch?v=nbHBo3LvML8">الموافقة بأزرار تليجرام</a>، <a class="go" href="https://www.youtube.com/watch?v=qk4Y86qWsY0">مراقبة n8n</a>، <a class="go" href="https://www.youtube.com/watch?v=dpLldtRAlt4">إضافة إنستا باي مصرية لـ WooCommerce</a></li>
+<li>خدمات مصرية شبهنا (كلام مواقعهم): <a class="go" href="https://ahmedsa3d.com/ar/product/instapay-payment-for-woocommerce">إضافة أحمد سعد لـ WooCommerce</a>، <a class="go" href="https://smmxpay.com/">SMMXPAY</a>، <a class="go" href="https://cashlyeg.me/">Cashly</a>، <a class="go" href="https://daftarcash.com/gateway/no-commercial-register/">دفتر كاش</a>، <a class="go" href="https://convobest.com/features/sms-payment">ConvoBest</a>. أسعارهم الشهرية اللي لقيناها من 100 لـ 1,200 جنيه</li>
+<li>مشاريع مصرية بتقرا رسايل البنوك: <a class="go" href="https://github.com/Makromy/Motaaked">Motaaked</a>، <a class="go" href="https://github.com/OneSpaceerp/bank_sms_sync">bank_sms_sync</a></li>
+<li><a class="go" href="https://arxiv.org/html/2508.19218v1">ترتيب المطابقة: رقم، ثم مبلغ، ثم مجموع كذا تحويل</a></li>
+<li><a class="go" href="https://www.cbe.org.eg/en/payment-systems-and-services/instant-payment-network">حدود ورسوم إنستا باي، البنك المركزي</a>، و<a class="go" href="https://www.hsbc.com.eg/ways-to-bank/instant-payment-network/faqs/">أسئلة HSBC عن التحويلات المعلقة</a></li>
+<li><a class="go" href="https://see.news/ake-bank-transfer-images-pose-fraud-risks-to-egyptian-gold-shops">محلات دهب خسرت بصور تحويل مزوّرة</a></li>
+<li><a class="go" href="https://dev.to/corbettrevops/why-your-n8n-workflows-break-in-production-and-5-patterns-to-fix-them-11e2">تجهيز n8n للشغل الحقيقي</a></li>
+</ul></section>
+</main></body></html>

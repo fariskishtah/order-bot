@@ -1,0 +1,62 @@
+# كل حاجة تخص المحل في الملف ده بس. بعد أي تعديل: python -m app.manage check-client scent-maison
+name = "Scent Maison"
+name_ar = "سِنت ميزون"
+business = "محل عطور"
+tagline = "عطور مصنوعة بهدوء، لتفاصيل يومك"
+order_prefix = "SM"
+max_quantity = 5
+demo = true              # true = تجربة: بيظهر تحذير «متحوّلش فلوس حقيقية»
+
+[payment]
+deposit_egp = 100
+# أول حساب هو اللي بيظهر للعميل. ضيف رقم الموبايل كمان لو التحويل بيظهر عليه.
+accounts = ["scentmaison.demo@instapay"]
+holder_name = "Scent Maison (DEMO)"
+
+[support]
+phone = ""
+hours = ""
+
+[assistant]
+tone = "ودود وهادي وراقي، من غير مبالغة"
+
+[look]
+picture = "bottle"
+accent = "#a8844d"
+
+[[products]]
+sku = "SM-OUD-100"
+name = "ليالي العود"
+name_en = "Oud Nights"
+size = "100 مل"
+price_egp = 2450
+description = "عود دافي، زعفران، وكهرمان"
+colors = ["#3b2418", "#8a5a2b"]
+
+[[products]]
+sku = "SM-ROSE-75"
+name = "مسك الورد"
+name_en = "Rose Musk"
+size = "75 مل"
+price_egp = 1850
+description = "ورد بلدي، مسك أبيض، وفانيليا"
+colors = ["#a86a74", "#e7c3c0"]
+
+[[products]]
+sku = "SM-NILE-50"
+name = "نسيم النيل"
+name_en = "Nile Breeze"
+size = "50 مل"
+price_egp = 1250
+description = "نعناع، ليمون أخضر، وخشب الأرز"
+colors = ["#4d7a78", "#c7ddd5"]
+
+[[faq]]
+question = "ليه في عربون؟"
+answer = "العربون بيأكد الطلب، وبيتخصم من الإجمالي. الباقي بتدفعه عند الاستلام."
+keywords = ["ليه عربون", "ليه العربون", "لازم عربون", "لازم العربون"]
+
+[[faq]]
+question = "التوصيل بياخد قد إيه؟"
+answer = "بعد تأكيد الطلب، الفريق بيتواصل معاك ويحدد معاك ميعاد التوصيل."
+keywords = ["التوصيل", "الشحن", "يوصل", "هيوصل", "توصيل", "شحن"]

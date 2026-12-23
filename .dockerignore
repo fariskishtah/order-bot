@@ -1,0 +1,12 @@
+*
+!app
+!clients/*/shop.toml
+!clients/*/icon.svg
+!clients/*/*.png
+!dataset
+!fixtures
+!requirements.txt
+!requirements-server.txt
+**/__pycache__
+**/.env
+**/data

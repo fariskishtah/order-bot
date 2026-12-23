@@ -1,0 +1,19 @@
+# Python 3.12. Versions resolved together with uv on 2026-12-08.
+fastapi==0.165.2
+starlette==1.10.0
+uvicorn==0.56.0
+python-telegram-bot==22.8
+httpx==0.28.1            # python-telegram-bot 22.8 requires httpx < 0.29
+jinja2==3.1.6
+python-multipart==0.0.34
+itsdangerous==2.2.0      # signed session cookie for the admin login
+pillow==13.0.0
+python-dotenv==1.2.4
+pydantic>=2.11,<3
+openpyxl==3.1.5          # the day's Excel file
+tzdata==2026.6; sys_platform == "win32"  # Windows has no time zones of its own
+anthropic==2.18.0        # only used when ANALYSIS_MODE=anthropic
+
+# tests
+pytest==9.2.0
+pytest-asyncio==1.5.0

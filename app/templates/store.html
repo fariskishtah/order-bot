@@ -1,0 +1,92 @@
+{% extends "_base.html" %}
+{% block title %}{{ shop.name }} — المتجر{% endblock %}
+{% block body_class %}store{% endblock %}
+{% block body %}
+<header class="store-header">
+  <div class="wrap">
+    <a class="wordmark" href="/"><span class="wordmark-en">{{ shop.name | upper }}</span><span class="wordmark-ar">{{ shop.name_ar }}</span></a>
+    <p class="tagline">{{ shop.tagline }}</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <form method="post" action="/checkout" class="checkout" novalidate>
+    <section aria-labelledby="collection-title">
+      <h1 id="collection-title" class="section-title">المجموعة</h1>
+      {% if errors.products %}<p class="field-error" role="alert">{{ errors.products }}</p>{% endif %}
+      <div class="products">
+        {% for p in shop.products %}
+        <article class="product">
+          {% if shop.picture == "bottle" %}
+          <div class="bottle" style="--c1: {{ p.palette[0] }}; --c2: {{ p.palette[1] }}" aria-hidden="true">
+            <span class="cap"></span><span class="neck"></span><span class="body"><span class="label">{{ shop.monogram }}</span></span>
+          </div>
+          {% else %}
+          <div class="swatch" style="--c1: {{ p.palette[0] }}; --c2: {{ p.palette[1] }}" aria-hidden="true"></div>
+          {% endif %}
+          <h2 class="product-name">{{ p.name_ar }}</h2>
+          <p class="product-en">{{ p.name_en }}</p>
+          <p class="product-notes">{{ p.notes_ar }}</p>
+          <p class="product-meta"><span>{{ p.size }}</span><strong>{% if p.in_stock %}{{ p.price_piastres | egp }}{% else %}خلصان{% endif %}</strong></p>
+          <label class="qty">
+            <span>الكمية</span>
+            {% set current = form.get('qty_' ~ p.sku) or ('1' if loop.first and p.in_stock and not form else '0') %}
+            <select name="qty_{{ p.sku }}" data-price="{{ p.price_piastres }}">
+              {% for n in range(0, shop.max_qty + 1 if p.in_stock else 1) %}
+              <option value="{{ n }}" {% if current|string == n|string %}selected{% endif %}>{{ n }}</option>
+              {% endfor %}
+            </select>
+          </label>
+        </article>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="panel checkout-panel" aria-labelledby="checkout-title">
+      <h2 id="checkout-title" class="section-title">بيانات التوصيل</h2>
+      <label class="field">
+        <span>الاسم</span>
+        <input name="name" autocomplete="name" value="{{ form.get('name', '') }}" required maxlength="80">
+        {% if errors.name %}<small class="field-error">{{ errors.name }}</small>{% endif %}
+      </label>
+      <label class="field">
+        <span>رقم الموبايل</span>
+        <input name="phone" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="01012345678" value="{{ form.get('phone', '') }}" required>
+        {% if errors.phone %}<small class="field-error">{{ errors.phone }}</small>{% endif %}
+      </label>
+      <label class="field">
+        <span>عنوان التوصيل</span>
+        <textarea name="address" rows="3" autocomplete="street-address" required maxlength="300">{{ form.get('address', '') }}</textarea>
+        {% if errors.address %}<small class="field-error">{{ errors.address }}</small>{% endif %}
+      </label>
+
+      <dl class="totals">
+        <div><dt>الإجمالي</dt><dd id="total">—</dd></div>
+        <div><dt>العربون المطلوب دلوقتي</dt><dd>{{ settings.deposit_piastres | egp }}</dd></div>
+        <div><dt>الباقي عند الاستلام</dt><dd id="remaining">—</dd></div>
+      </dl>
+      {% if settings.unique_deposit %}<p class="hint">العربون ممكن يزيد {{ "كام قرش" if settings.unique_deposit == "piastres" else "كام جنيه" }} علشان نعرف إن التحويل بتاعك إنت، وبيتخصموا من الباقي.</p>{% endif %}
+      <p class="hint">بعد تأكيد الطلب هنكمّل على {{ "واتساب" if settings.whatsapp_on and not settings.whatsapp_test else "تيليجرام" }}: {% if settings.kashier_on %}هيوصلك طلب دفع العربون على إنستا باي.{% else %}هتوصلك تعليمات تحويل العربون على إنستا باي.{% endif %}</p>
+      <button type="submit" class="btn btn-gold btn-block">أكّد الطلب</button>
+    </section>
+  </form>
+</main>
+
+<footer class="store-footer wrap"><p><a class="link" href="/privacy">سياسة الخصوصية</a></p>{% if shop.demo %}{{ shop.name }} علامة تجارية خيالية لأغراض العرض فقط.{% else %}{{ shop.name }}{% endif %}</footer>
+{% endblock %}
+{% block scripts %}
+<script>
+  (function () {
+    const deposit = {{ settings.deposit_piastres }};
+    const fmt = (p) => (p / 100).toLocaleString("en-US", {maximumFractionDigits: 2}) + " ج.م";
+    function update() {
+      let total = 0;
+      document.querySelectorAll("select[data-price]").forEach((s) => { total += Number(s.dataset.price) * Number(s.value); });
+      document.getElementById("total").textContent = total ? fmt(total) : "—";
+      document.getElementById("remaining").textContent = total ? fmt(Math.max(total - deposit, 0)) : "—";
+    }
+    document.querySelectorAll("select[data-price]").forEach((s) => s.addEventListener("change", update));
+    update();
+  })();
+</script>
+{% endblock %}

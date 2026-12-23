@@ -1,0 +1,230 @@
+{% extends "admin_base.html" %}
+{% block title %}{{ order.order_number }} — {{ shop.name }}{% endblock %}
+{% block content %}
+<p><a class="link" href="/admin">← كل الطلبات</a></p>
+
+<section class="order-head panel">
+  <div>
+    <p class="eyebrow">طلب</p>
+    <h1 class="order-number" dir="ltr">{{ order.order_number }}</h1>
+    <p>
+      <span class="badge badge-{{ order.status | lower }} badge-lg">{{ STATUS_LABELS[order.status] }}</span>
+      {% if order.needs_staff_contact %}<span class="badge badge-warn">العميل محتاج تواصل من خدمة العملاء (محاولات فاشلة: {{ order.failed_attempts }})</span>{% endif %}
+    </p>
+  </div>
+  <dl class="totals compact">
+    <div><dt>الإجمالي</dt><dd>{{ order.total_piastres | egp }}</dd></div>
+    <div class="highlight"><dt>العربون المطلوب</dt><dd>{{ order.deposit_piastres | egp }}</dd></div>
+    <div><dt>الباقي عند الاستلام</dt><dd>{{ remaining | egp }}</dd></div>
+  </dl>
+</section>
+
+<div class="grid-2">
+  <section class="panel">
+    <h2 class="panel-title">المنتجات والتوصيل</h2>
+    <ul class="line-items">
+      {% for i in items %}<li><span>{{ i.name }} <small>{% if i.size_label %}({{ i.size_label }}) {% endif %}× {{ i.quantity }}</small></span><strong>{{ i.line_total_piastres | egp }}</strong></li>{% endfor %}
+    </ul>
+    <dl class="kv">
+      <dt>العميل</dt><dd>{{ order.customer_name }}</dd>
+      <dt>الموبايل</dt><dd dir="ltr" class="mono">{{ order.phone }}</dd>
+      <dt>العنوان</dt><dd>{{ order.address }}</dd>
+      <dt>وقت الطلب</dt><dd>{{ order.created_at | cairo }}</dd>
+      {% if order.confirmed_at %}<dt>وقت التأكيد</dt><dd>{{ order.confirmed_at | cairo }}</dd>{% endif %}
+      {% if order.cancelled_at %}<dt>وقت الإلغاء</dt><dd>{{ order.cancelled_at | cairo }}</dd>{% endif %}
+    </dl>
+  </section>
+
+  <section class="panel">
+    <h2 class="panel-title">{{ "واتساب" if whatsapp else "الشات" }}</h2>
+    {% if binding %}
+      <p><span class="badge badge-ok">مربوط</span> من {{ binding.bound_at | cairo }}</p>
+      <dl class="kv">
+        {% if whatsapp %}
+        <dt>رقم الواتساب</dt><dd class="mono" dir="ltr">{{ "+" ~ whatsapp.phone if whatsapp.phone else "مخفي" }}</dd>
+        {% else %}
+        <dt>Telegram user ID</dt><dd class="mono" dir="ltr">{{ binding.telegram_user_id }}</dd>
+        <dt>Username</dt><dd class="mono" dir="ltr">{{ '@' ~ binding.username if binding.username else '—' }}</dd>
+        {% endif %}
+      </dl>
+    {% else %}
+      <p><span class="badge badge-muted">مش مربوط</span> العميل لسه مفتحش الشات من صفحة الطلب.</p>
+    {% endif %}
+
+    <h3 class="panel-subtitle">الرسائل للعميل</h3>
+    {% if notifications %}
+    <ul class="notifications">
+      {% for n in notifications %}
+      <li>
+        <span class="badge badge-{{ 'ok' if n.status == 'sent' else ('danger' if n.status == 'failed' else 'muted') }}">{{ {'sent': 'اتبعتت', 'failed': 'فشلت', 'pending': 'جاري'}[n.status] }}</span>
+        <span class="mono small">{{ n.kind }}</span>
+        <span class="muted small">{{ n.created_at | cairo('%H:%M') }} · محاولات: {{ n.attempts }}</span>
+        {% if n.status == 'failed' %}
+          <div class="small error-text" dir="ltr">{{ n.last_error }}</div>
+          <form method="post" action="/admin/notifications/{{ n.id }}/retry" class="inline">
+            <input type="hidden" name="csrf" value="{{ csrf }}">
+            <button type="submit" class="btn btn-small">إعادة الإرسال</button>
+          </form>
+        {% endif %}
+      </li>
+      {% endfor %}
+    </ul>
+    <p class="hint">إعادة الإرسال آمنة على حالة الطلب، لكن لو الرسالة وصلت وبعدين فشل الرد، ممكن العميل يستلمها مرتين.</p>
+    {% else %}<p class="muted">مفيش رسائل لسه.</p>{% endif %}
+  </section>
+</div>
+
+{% if payment_requests %}
+<section class="panel">
+  <h2 class="panel-title">طلبات الدفع (InstaPay)</h2>
+  {% for r in payment_requests %}
+  <div class="order-head">
+    <p><span class="badge badge-{{ {'paid': 'ok', 'review': 'danger', 'unknown': 'warn'}.get(r.status, 'muted') }}">{{ {'paid': 'اتدفع', 'failed': 'ما كملش', 'review': 'محتاج مراجعة', 'pending': 'مستني موافقة العميل', 'unknown': 'مش مؤكد إنه وصل'}[r.status] }}</span>
+      {{ r.amount_piastres | egp }} · <span class="mono" dir="ltr">{{ r.payer_address }}</span><br>
+      <small class="muted">{{ r.created_at | cairo }} · <span class="mono" dir="ltr">{{ r.reference }}{% if r.transaction_id %} · {{ r.transaction_id }}{% endif %}{% if r.response_code %} · {{ r.response_code }}{% endif %}</span></small></p>
+    {% if r.status in ('pending', 'unknown') %}
+    <form method="post" action="/admin/payment-requests/{{ r.id }}/close" class="inline">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <label class="small"><input type="checkbox" name="checked" value="yes" required> راجعت Kashier وما اتدفعش</label>
+      <button class="btn btn-small">اقفل الطلب ده</button>
+    </form>{% endif %}
+  </div>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if chat %}
+<section class="panel">
+  <h2 class="panel-title">الكلام مع العميل</h2>
+  <div class="chat-log">
+    {% for m in chat %}<div class="chat-line {{ m.role }}"><small>{{ {'customer': 'العميل', 'ai': 'الـ AI', 'rules': 'رد جاهز'}[m.source] }} · {{ m.created_at | cairo }}</small>{{ m.text }}</div>{% endfor %}
+  </div>
+</section>
+{% endif %}
+
+<section class="panel">
+  <div class="panel-head">
+    <h2 class="panel-title">صور التحويل</h2>
+    {% if settings.is_simulation %}<span class="badge badge-sim">Demo: simulated extraction</span>{% endif %}
+  </div>
+  {% for p in proofs %}
+  {% set proof = p.row %}
+  <article class="proof">
+    <a class="proof-image" href="/admin/proofs/{{ proof.id }}/image" target="_blank" rel="noopener">
+      <img src="/admin/proofs/{{ proof.id }}/image" alt="صورة التحويل رقم {{ proof.id }}" loading="lazy">
+    </a>
+    <div class="proof-body">
+      <p class="proof-meta">
+        <span class="mono">#{{ proof.id }}</span> · {{ proof.created_at | cairo }} ·
+        {% if proof.analysis_mode == 'simulation' %}<span class="badge badge-sim">استخراج محاكاة{% if p.scenario_label %} — {{ p.scenario_label }}{% endif %}</span>
+        {% elif proof.analysis_mode == 'local' %}<span class="badge badge-real">قراءة حقيقية بالـ AI على الجهاز</span>
+        {% elif proof.analysis_mode == 'anthropic' %}<span class="badge badge-real">تحليل حقيقي (Claude Vision)</span>
+        {% else %}<span class="badge badge-muted">بيانات تجريبية مزروعة</span>{% endif %}
+        <span class="badge badge-review-{{ proof.review_status | lower }}">{{ {'PENDING': 'معلّقة', 'ACCEPTED': 'مقبولة', 'REJECTED': 'مرفوضة من الموظف', 'REPLACEMENT_REQUESTED': 'مطلوب صورة بديلة', 'AUTO_MISMATCH': 'عدم تطابق تلقائي', 'PART_PAYMENT': 'جزء من العربون وصل', 'AUTO_INCOMPLETE': 'رقم العملية مش ظاهر'}.get(proof.review_status, proof.review_status) }}</span>
+      </p>
+      {% if proof.analysis_mode == 'simulation' %}
+        <p class="notice notice-sim">القيم دي <b>مختارة من لوحة الديمو</b> ومش مقروءة من الصورة. في الوضع الحقيقي، نموذج رؤية بيقرا الصورة، وبرضه الموظف هو اللي بيأكد.</p>
+      {% endif %}
+      {% if proof.analysis_error %}<p class="notice notice-error">فشل التحليل: <span dir="ltr">{{ proof.analysis_error }}</span> — الطلب اتحول للمراجعة اليدوية.</p>{% endif %}
+      {% if proof.review_reason %}<p class="small">سبب القرار: {{ proof.review_reason }}</p>{% endif %}
+
+      {% if proof.overall_result %}
+        <p class="result result-{{ proof.overall_result }}">
+          {% if proof.overall_result == 'match' and order.status == 'CONFIRMED' and proof.review_status == 'ACCEPTED' %}<b>البيانات مطابقة، والدفع اتأكد</b>
+          {% else %}<b>{{ RESULT_LABELS.get(proof.overall_result, proof.overall_result) }}</b>
+          {% if proof.overall_result == 'match' %}<br><span dir="ltr">{{ all_pass_summary }}</span><br><span>{{ all_pass_summary_ar }}</span>{% endif %}{% endif %}
+        </p>
+      {% endif %}
+
+      <div class="grid-2 tight">
+        <div>
+          <h3 class="panel-subtitle">البيانات المستخرجة</h3>
+          {% if p.extraction %}
+          <dl class="kv">
+            <dt>المبلغ</dt><dd>{{ ((p.extraction.amount_egp * 100) | round | int) | egp if p.extraction.amount_egp is not none else '— (مش واضح)' }}</dd>
+            <dt>التاريخ</dt><dd dir="ltr">{{ p.extraction.transfer_datetime or '— (مش واضح)' }}{% set local = p.extraction.transfer_datetime | cairo_if_aware %}{% if local %}<br><small class="muted">{{ local }} بتوقيت القاهرة</small>{% endif %}</dd>
+            <dt>المستلم</dt><dd dir="ltr" class="mono">{{ p.extraction.recipient or '— (مش واضح)' }}</dd>
+            <dt>رقم العملية</dt><dd dir="ltr" class="mono">{{ p.extraction.transaction_reference or '— (مش واضح)' }}</dd>
+            <dt>مقروءة</dt><dd>{{ 'أيوه' if p.extraction.readable else 'لأ' }}</dd>
+          </dl>
+          {% if p.extraction.notes %}<ul class="notes">{% for n in p.extraction.notes %}<li dir="auto">{{ n }}</li>{% endfor %}</ul>{% endif %}
+          {% else %}<p class="muted">مفيش بيانات مستخرجة.</p>{% endif %}
+          <p class="small muted mono" dir="ltr">SHA-256: {{ proof.sha256[:16] }}…</p>
+        </div>
+        <div>
+          <h3 class="panel-subtitle">الفحوصات</h3>
+          <ul class="checks">
+            {% for c in p.checks %}
+            <li class="check check-{{ c.outcome }}">
+              <span class="check-icon" aria-hidden="true">{{ {'pass': '✓', 'fail': '✕', 'uncertain': '?'}[c.outcome] }}</span>
+              <span><b>{{ {'readable': 'وضوح الصورة', 'required_fields': 'الحقول المطلوبة', 'status': 'حالة التحويل', 'amount': 'المبلغ', 'recipient': 'المستلم', 'date': 'التاريخ', 'reference_unique': 'رقم العملية غير مكرر', 'image_unique': 'الصورة غير مكررة', 'analysis': 'التحليل'}.get(c.check_key, c.check_key) }}</b>
+              <span class="sr-only">({{ c.outcome }})</span><br><span class="small">{{ c.explanation }}</span></span>
+            </li>
+            {% endfor %}
+          </ul>
+        </div>
+      </div>
+    </div>
+  </article>
+  {% else %}
+  <p class="muted">مفيش صور تحويل لسه.</p>
+  {% endfor %}
+</section>
+
+<section class="panel actions" aria-labelledby="actions-title">
+  <h2 id="actions-title" class="panel-title">قرارات الموظف</h2>
+  {% set st = order.status %}
+  <div class="action-grid">
+    <form method="post" action="/admin/orders/{{ order.id }}/confirm" class="action action-confirm">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <h3>تأكيد الدفع</h3>
+      <p class="small">بيانات الصورة لوحدها مش دليل إن الفلوس وصلت. راجع حساب الاستلام الأول.</p>
+      <label class="check-line"><input type="checkbox" name="verified_receipt" value="yes" required {% if st != 'NEEDS_REVIEW' %}disabled{% endif %}>
+        <span><span dir="ltr" class="en-line">I verified that the transfer was received in the receiving account.</span><small>اتأكدت إن التحويل وصل فعلًا في الحساب المستلم.</small></span></label>
+      <button type="submit" class="btn btn-gold" {% if st != 'NEEDS_REVIEW' %}disabled{% endif %}>تأكيد الطلب</button>
+    </form>
+
+    <form method="post" action="/admin/orders/{{ order.id }}/request-replacement" class="action">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <h3>طلب صورة أوضح / بديلة</h3>
+      <label class="field"><span>السبب (هيتبعت للعميل)</span><input name="reason" required minlength="3" maxlength="300" placeholder="مثال: رقم العملية مش باين" {% if st not in ['NEEDS_REVIEW', 'PROCESSING_PROOF'] %}disabled{% endif %}></label>
+      <button type="submit" class="btn" {% if st not in ['NEEDS_REVIEW', 'PROCESSING_PROOF'] %}disabled{% endif %}>اطلب صورة تانية</button>
+    </form>
+
+    <form method="post" action="/admin/orders/{{ order.id }}/reject-proof" class="action">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <h3>رفض صورة التحويل</h3>
+      <p class="small">بيرفض الصورة بس، والطلب يفضل مفتوح. مش بيسجّل إن الدفع وصل.</p>
+      <label class="field"><span>السبب (هيتبعت للعميل)</span><input name="reason" required minlength="3" maxlength="300" {% if st not in ['NEEDS_REVIEW', 'PROCESSING_PROOF'] %}disabled{% endif %}></label>
+      <button type="submit" class="btn btn-outline-danger" {% if st not in ['NEEDS_REVIEW', 'PROCESSING_PROOF'] %}disabled{% endif %}>رفض الصورة</button>
+    </form>
+
+    <form method="post" action="/admin/orders/{{ order.id }}/cancel" class="action action-cancel">
+      <input type="hidden" name="csrf" value="{{ csrf }}">
+      <h3>إلغاء الطلب</h3>
+      <label class="field"><span>السبب (اختياري)</span><input name="reason" maxlength="300" {% if st == 'CANCELLED' %}disabled{% endif %}></label>
+      <label class="check-line"><input type="checkbox" name="confirm_cancel" value="yes" required {% if st == 'CANCELLED' %}disabled{% endif %}><span>متأكد إني عايز ألغي الطلب ده.</span></label>
+      <button type="submit" class="btn btn-danger" {% if st == 'CANCELLED' %}disabled{% endif %}>إلغاء الطلب</button>
+    </form>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title">سجل الأحداث</h2>
+  <ol class="timeline">
+    {% for e in events %}
+    <li>
+      <span class="timeline-time">{{ e.row.created_at | cairo('%m-%d %H:%M:%S') }}</span>
+      <span class="badge badge-actor-{{ e.row.actor }}">{{ {'customer': 'العميل', 'bot': 'البوت', 'system': 'النظام', 'staff': 'الموظف'}.get(e.row.actor, e.row.actor) }}</span>
+      <span class="mono">{{ e.row.event_type }}</span>
+      {% if e.details %}<span class="timeline-details" dir="ltr">{% for k, v in e.details.items() %}<span>{{ k }}: {{ v }}</span>{% endfor %}</span>{% endif %}
+    </li>
+    {% endfor %}
+  </ol>
+</section>
+{% endblock %}
+{% block scripts %}
+{% if order.status in ['AWAITING_CUSTOMER_START', 'AWAITING_PROOF', 'PROCESSING_PROOF'] %}
+<script>setTimeout(() => { if (!document.hidden && !document.activeElement.matches("input, textarea")) location.reload(); }, 8000);</script>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,41 @@
+{% extends "admin_base.html" %}
+{% block title %}شيت الطلبات — {{ shop.name }}{% endblock %}
+{% block content %}
+<section class="panel">
+  <h1 class="section-title">شيت الطلبات</h1>
+  <p>كل طلب بيتسجل بوقته، ووقت الدفع، ورقم العملية، والباقي عند الاستلام.</p>
+  <p><a class="btn btn-dark" href="/admin/orders.xlsx">نزّل Excel دلوقتي</a></p>
+  <p class="hint">{% if settings.staff_chat_id %}وملف اليوم بيوصل على تيليجرام لوحده كل يوم بعد 12 بالليل.{% else %}علشان ملف اليوم يوصل على تيليجرام، لازم STAFF_CHAT_ID يكون متظبط.{% endif %}</p>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title">Google Sheet: {{ "متوصل ✅" if connected else "لسه مش متوصل" }}</h2>
+  {% if broken %}<p class="notice notice-error">الشيت مش بيرد. الطلبات محفوظة هنا وهتتبعت أول ما يرجع.</p>{% endif %}
+  <ol>
+    <li>افتح <a class="link" href="https://sheets.new" target="_blank" rel="noopener">شيت جديد</a> بحساب Google بتاع المحل.</li>
+    <li>من فوق: <b dir="ltr">Extensions → Apps Script</b>. امسح اللي مكتوب، والصق الكود اللي تحت، ودوس حفظ 💾.</li>
+    <li>دوس <b dir="ltr">Deploy → New deployment</b>. من الترس ⚙️ اختار <b dir="ltr">Web app</b>.</li>
+    <li>خلي <b dir="ltr">Execute as: Me</b> و <b dir="ltr">Who has access: Anyone</b>، ودوس Deploy ووافق. لو قالك التطبيق مش متراجع: <b dir="ltr">Advanced → Go to</b>، ده الكود بتاعك إنت.</li>
+    <li>انسخ عنوان الـ <b dir="ltr">Web app URL</b> والصقه هنا.</li>
+  </ol>
+  <form method="post" action="/admin/sheet">
+    <input type="hidden" name="csrf" value="{{ csrf }}">
+    <label class="field"><span>عنوان الـ Web app</span><input type="url" name="url" dir="ltr" placeholder="https://script.google.com/macros/s/.../exec" required></label>
+    <button type="submit" class="btn btn-dark">وصّل وجرّب</button>
+  </form>
+  <h3>الكود</h3>
+  <p class="hint">فيه كلمة سر المحل، فما تبعتوش لحد. الشيت نفسه يفضل خاص بيك.</p>
+  <p><button type="button" class="btn" id="copy">انسخ الكود</button></p>
+  <textarea id="script" dir="ltr" rows="12" readonly style="width:100%;font-family:monospace">{{ script }}</textarea>
+</section>
+{% endblock %}
+{% block scripts %}
+<script>
+  document.getElementById("copy").addEventListener("click", function () {
+    const box = document.getElementById("script");
+    box.select();
+    (navigator.clipboard ? navigator.clipboard.writeText(box.value) : Promise.reject()).catch(function () { document.execCommand("copy"); });
+    this.textContent = "اتنسخ ✅";
+  });
+</script>
+{% endblock %}

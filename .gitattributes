@@ -1,0 +1,6 @@
+# The same line endings on Windows, Mac and the server. Without this the .sh files fail on the server.
+* text=auto eol=lf
+*.png binary
+*.pdf binary
+*.mp4 binary
+*.xlsx binary

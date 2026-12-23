@@ -1,0 +1,11 @@
+(shop) {
+	request_body {
+		max_size 12MB
+	}
+	header {
+		-Server
+		Strict-Transport-Security "max-age=15552000"
+	}
+	reverse_proxy {args[0]}:8000
+}
+import /etc/caddy/sites/*.caddy

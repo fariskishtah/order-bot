@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قبل ما تدفع أي حاجة</title>
+<style>
+:root{--ivory:#faf7f0;--paper:#fffdf8;--ink:#24221f;--ink2:#5d574e;--line:#e4dccb;--gold:#86652c;--soft:#f3ead8;--ok:#2f6b4a;--okbg:#e4f0e8}
+*{box-sizing:border-box}
+body{margin:0;background:var(--ivory);color:var(--ink);font:17px/1.75 "SF Arabic","Geeza Pro",Tahoma,system-ui,sans-serif}
+main{max-width:960px;margin:auto;padding:0 24px 80px}
+header{padding:56px 0 24px}
+h1{font-size:38px;line-height:1.3;margin:0 0 10px}
+h2{font-size:27px;margin:0 0 6px}
+h3{font-size:19px;margin:28px 0 6px}
+p{margin:0 0 12px}
+.lead{font-size:20px;color:var(--ink2);max-width:46em}
+nav{position:sticky;top:0;background:var(--ivory);border-bottom:1px solid var(--line);padding:10px 0;display:flex;flex-wrap:wrap;gap:6px 20px;z-index:2}
+nav a,.go{color:var(--gold);font-weight:600;text-decoration:none}
+nav a:hover,.go:hover{text-decoration:underline}
+section{padding-top:56px;scroll-margin-top:30px}
+.muted{color:var(--ink2)}
+table{width:100%;border-collapse:collapse;margin:14px 0;background:var(--paper)}
+th,td{text-align:start;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:15px;color:var(--ink2)}
+ol.steps{list-style:none;counter-reset:s;padding:0;margin:18px 0}
+ol.steps>li{counter-increment:s;display:grid;grid-template-columns:42px 1fr;gap:0 14px;padding:16px 0;border-bottom:1px solid var(--line)}
+ol.steps>li::before{content:counter(s);width:34px;height:34px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center;font-weight:700}
+.say{color:var(--ok);margin:4px 0 0}
+.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}
+.flow span{background:var(--paper);border:1px solid var(--line);border-radius:8px;padding:6px 12px}
+.flow .key{background:var(--soft);border-color:#d8c39a;font-weight:600}
+.flow i{font-style:normal;color:var(--gold)}
+.note{background:var(--soft);border-radius:10px;padding:14px 18px;margin:16px 0}
+.good{background:var(--okbg)}
+bdi,code{direction:ltr;unicode-bidi:isolate}
+code{font:15px ui-monospace,Menlo,monospace}
+ul{padding-inline-start:22px;margin:8px 0}
+.scroll{overflow-x:auto}
+@media(max-width:640px){h1{font-size:30px}body{font-size:16px}}
+@media print{nav{display:none}section{break-before:page;padding-top:0}body{background:#fff}}
+.num{display:flex;flex-wrap:wrap;gap:14px;margin:18px 0}.num div{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:14px 18px;flex:1 1 180px}.num b{display:block;font-size:30px}.eq{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0}.no{color:#9a3b26}
+table{font-size:16px}@media print{section{break-before:auto}tr{break-inside:avoid}}</style></head><body>
+<main>
+<header><h1>قبل ما تدفع أي حاجة</h1>
+<p class="lead">إيه اللي اتجرّب واشتغل، إيه اللي لسه ما ينفعش يتجرّب، وخطوات السيرفر وجوجل وMeta بالترتيب. 23 ديسمبر 2026.</p></header>
+<nav><a href="#ready">اتجرّب</a><a href="#reader">قراءة الصورة</a><a href="#left">لسه</a><a href="#order">الترتيب</a><a href="#sheet">جوجل شيت</a><a href="#meta">واتساب وMeta</a><a href="#others">الناس التانية</a></nav>
+
+<section id="ready"><h2>اللي اتجرّب واشتغل</h2>
+<p>شغّلنا نسخة السيرفر نفسها على لينكس، من غير الماك ومن غير إنترنت، وقدامها Meta وجوجل وهميين.</p>
+<div class="scroll"><table><tr><th>جرّبنا</th><th>النتيجة</th></tr>
+<tr><td>عميل يطلب من الموقع، يكمّل على واتساب، يبعت الصورة، ورسالة البنك توصل</td><td>الطلب اتأكد لوحده، والعميل وصله التأكيد والباقي عليه</td></tr>
+<tr><td>البرنامج اتقفل واشتغل تاني في نص طلب</td><td>كمّل من مكانه</td></tr>
+<tr><td>Meta بعتت نفس الصورة مرتين، والبنك بعت نفس الرسالة مرتين</td><td>اتحسبوا مرة واحدة</td></tr>
+<tr><td>جوجل شيت وقف</td><td>الطلب اتسجل في الشيت أول ما رجع، خلال دقيقة</td></tr>
+<tr><td>كل الاختبارات على محاكاة لنفس نوع معالج السيرفرات</td><td>713 نجحوا، و4 مش بينطبقوا بره الماك</td></tr>
+<tr><td>240 يوم بيع وهمي فيهم ناس بتحاول تغش</td><td>ولا طلب اتأكد من غير دفع، بشرط الحل اللي تحت</td></tr></table></div>
+<div class="note"><b>غلطة لقيناها، وحلها مستني قرارك.</b> لو 5 عملاء مطلوب منهم نفس الـ 100 جنيه، تحويل واحد غريب ممكن يأكد طلب حد بعت صورة وما دفعش. حصلت 6 مرات في 240 يوم وهمي. الحل: كل طلب مفتوح يتطلب منه رقم مختلف شوية (101، 102، 103)، والزيادة تتخصم من الباقي. معاه النتيجة: صفر. شغال تلقائي في أي محل جديد بيأكد لوحده، ومقفول على محلك التجريبي لحد ما تقرر.</div></section>
+
+<section id="reader"><h2>مين هيقرا صورة إنستا باي بدل أبل؟</h2>
+<p>قارئ مجاني جوه السيرفر. مش محتاج ماك ولا اشتراك، والصورة ما بتطلعش بره السيرفر.</p>
+<div class="scroll"><table><tr><th></th><th>القارئ المجاني</th><th>ذكاء اصطناعي (Claude Haiku 5.5)</th></tr>
+<tr><td>التكلفة</td><td>صفر</td><td>أقل من 0.001 دولار للصورة، يعني أقل من 0.30 دولار لـ 300 صورة</td></tr>
+<tr><td>20 إيصال حقيقي (شاشة إنجليزي)</td><td>المبلغ والحالة صح في الـ 20</td><td>ما اتقاسش، محتاج مفتاح مدفوع</td></tr>
+<tr><td>26 شاشة عربي متألفة</td><td>ولا قراية غلط. المبلغ اتقرا في 10، والباقي سابه فاضي</td><td>ما اتقاسش</td></tr>
+<tr><td>الوقت</td><td>حوالي ثانيتين للصورة على جهازنا</td><td>ما اتقاسش</td></tr></table></div>
+<p><b>رأيي:</b> ابدأ بالمجاني. اللي بيأكد الفلوس رسالة البنك، والصورة بس بتساعد نعرف الطلب بتاع مين. لو عملاء كتير شاشتهم عربي وبيوصلوا للموظف، نجرّب المدفوع.</p></section>
+
+<section id="left"><h2>اللي ما ينفعش يتأكد قبل ما تبدأ</h2>
+<ul><li>قراءة الإيصالات الحقيقية اتجربت على لينكس بمعالج الماك. على معالج السيرفرات (إنتل/AMD) المحاكاة كانت بطيئة جدًا وما كملتش، فأول حاجة هنعملها على السيرفر نعيدها.</li>
+<li>سيرفر حقيقي من الشركة اللي هتختارها. علشان كده ادفع شهر واحد بس.</li>
+<li>رقم واتساب حقيقي مع Meta. ده نجرّبه ببلاش برقم تجريبي بعد السيرفر.</li>
+<li>موبايل المحل وهو بيبعت رسايل البنك للسيرفر على طول.</li>
+<li>شكل رسالة بنك المحل. اللي اتجرّب برسالة حقيقية هو بنك مصر. لو بنك تاني، محتاجين رسالة منه.</li>
+<li>على السيرفر البوت بيرد بالردود الجاهزة. الدردشة الذكية اللي على الماك محتاجة ذكاء اصطناعي مدفوع.</li></ul></section>
+
+<section id="order"><h2>الترتيب</h2>
+<ol class="steps">
+<li><div><b>اختار بنك المحل ورقمه.</b> اسأل صاحب المحل: بيوصله SMS من البنك لكل تحويل إنستا باي؟ من غيرها التأكيد هيبقى يدوي.</div></li>
+<li><div><b>السيرفر، شهر واحد.</b> 2 جيجا تكفي محل أو اتنين، و4 جيجا حوالي 5. اختار Ubuntu 24.04. (حساب مننا، لسه ما اتجربش على سيرفر حقيقي.)</div></li>
+<li><div><b>ابعتلي عنوان السيرفر (IP) بس.</b> الباسورد تكتبه إنت لما يتطلب. أنا أنقل المحل وأشغّله.</div></li>
+<li><div><b>تحويل حقيقي بـ 5 جنيه</b> والعملاء لسه على تيليجرام.</div></li>
+<li><div><b>جوجل شيت</b>، 5 دقايق.</div></li>
+<li><div><b>واتساب برقم Meta التجريبي</b> ببلاش، وبعده رقم المحل.</div></li></ol>
+<p><b>GitHub للشغل المشترك.</b> بقينا اتنين، فالكود في مكان خاص على GitHub. كلمات السر وبيانات العملاء مش عليه. والسيرفر مش محتاجه: الكود بيتبعتله من الجهاز على طول.</p>
+<p><b>اللابتوب التاني مش لازم ماك.</b> لوحة المحل والشيت بيتفتحوا من أي متصفح.</p></section>
+
+<section id="sheet"><h2>جوجل شيت</h2>
+<p>في لوحة المحل صفحة اسمها «شيت الطلبات» فيها الكود جاهز للنسخ والخطوات دي:</p>
+<ol class="steps"><li><div>افتح شيت جديد بحساب جوجل بتاع المحل.</div></li>
+<li><div><bdi>Extensions → Apps Script</bdi>، امسح اللي مكتوب، والصق الكود، واحفظ.</div></li>
+<li><div><bdi>Deploy → New deployment → Web app</bdi>. خلي <bdi>Execute as: Me</bdi> و <bdi>Who has access: Anyone</bdi>، ووافق.</div></li>
+<li><div>انسخ العنوان والصقه في صفحة المحل، ودوس «وصّل وجرّب».</div></li></ol>
+<p>ملف الـ Excel بيوصل على تيليجرام لوحده بعد 12 بالليل، حتى من غير جوجل شيت.</p></section>
+
+<section id="meta"><h2>واتساب وMeta، بالترتيب</h2>
+<h3>أولًا: تجربة ببلاش برقم Meta</h3>
+<ol class="steps">
+<li><div>ادخل <bdi>developers.facebook.com/apps</bdi> بحساب فيسبوك صاحب المحل، وسجّل كمطوّر لو طلب.</div></li>
+<li><div><bdi>Create App</bdi>، اكتب الاسم والإيميل، واختار <bdi>Connect with customers through WhatsApp</bdi>.</div></li>
+<li><div>اختار الـ <bdi>business portfolio</bdi> بتاع المحل أو اعمل واحد جديد، وبعدها <bdi>Create app</bdi>.</div></li>
+<li><div>من <bdi>API Setup</bdi> هتلاقي رقم تجريبي. ضيف موبايلك في خانة <bdi>To</bdi>. الرقم التجريبي بيكلم 5 موبايلات بس.</div></li>
+<li><div>من <bdi>Business Settings → System users</bdi> اعمل مستخدم، واديله تحكم كامل في التطبيق وحساب الواتساب وحساب الـ Messaging، و <bdi>Generate token</bdi>.<p class="say">التوكن والـ App secret يتكتبوا في الملف على الجهاز، مش في الشات.</p></div></li>
+<li><div>أنا أوصّل العنوان وأختبر، وإنت تطلب من موبايلك.</div></li></ol>
+<h3>ثانيًا: رقم المحل الحقيقي</h3>
+<ol class="steps">
+<li><div>خط جديد مش عليه واتساب. رقم شغال على واتساب عادي لازم يتمسح منه الأول، فالخط الجديد أأمن.</div></li>
+<li><div>ضيف الرقم وفعّله بالكود اللي هيوصل عليه.</div></li>
+<li><div>في إعدادات التطبيق حط صورة، ونوع النشاط، وإيميل، وعنوان سياسة الخصوصية. الصفحة جاهزة: <bdi>https://عنوان-المحل/privacy</bdi>، وتنفع كمان لخانة مسح البيانات.</div></li>
+<li><div><bdi>Publish → Go live</bdi>. توثيق النشاط مش مطلوب علشان تبدأ.</div></li>
+<li><div>كارت دفع على حساب Meta، بتاع صاحب المحل. من غيره الردود بتقف بعد أول 1,000 في الشهر، وده حوالي 200 طلب.</div></li>
+<li><div>5 رسايل جاهزة تتبعت لـ Meta توافق عليها، للعميل اللي فات على آخر رسالة منه 24 ساعة.</div></li>
+<li><div>تحويل حقيقي بـ 5 جنيه على واتساب، وبعدها نفتحه للعملاء.</div></li></ol>
+<p class="muted">حوالي ساعة لكل محل وصاحبه قاعد معاك، تقدير مش تجربة. مراجعة Meta للرسايل وقتها عندهم.</p></section>
+
+<section id="others"><h2>الناس التانية بتعملها إزاي</h2>
+<div class="scroll"><table><tr><th>مين</th><th>بيعمل إيه</th><th>الفرق عننا</th></tr>
+<tr><td><a class="go" href="https://autopayeg.com">Autopay EG</a></td><td>تطبيق أندرويد يقرا رسايل فودافون كاش وإشعارات إنستا باي ويطابقها بالطلب. حوالي 1.5% + جنيه على العملية</td><td>نفس فكرتنا: البنك هو الدليل. إحنا من غير نسبة، ومعانا الشات</td></tr>
+<tr><td><a class="go" href="https://www.wapify.store/app/docs/automations/instapay-deposit">Wapify</a></td><td>يطلب العربون على واتساب، والموظف يراجع الصورة بإيده. من 29.99 دولار في الشهر</td><td>إحنا بنأكد لوحدنا</td></tr>
+<tr><td><a class="go" href="https://www.youtube.com/watch?v=eJYdSQYwWsQ">ConfirmX (فيديو يوتيوب مصري)</a></td><td>تأكيد الطلب بزرار على واتساب الرسمي، ويربط الرقم المفتوح على الموبايل لأنهم شركاء Meta</td><td>الجزء اللي شفناه مفيهوش إنستا باي. ميزة عندهم مش عندنا: رقم المحل يفضل شغال على الموبايل</td></tr>
+<tr><td><a class="go" href="https://n8n.io/workflows/24752-verify-whatsapp-payment-receipts-with-gemini-and-google-sheets/">قالب n8n</a></td><td>ذكاء اصطناعي يقرا الصورة ويأكد منها، ويسجل في جوجل شيت</td><td>أضعف: صورة متفبركة ممكن تعدّي. إحنا مستنيين البنك</td></tr></table></div>
+<p>دورنا على يوتيوب ولينكدإن على إنستا باي مع n8n، وما لقيناش شرح جاهز لنفس الفكرة.</p></section>
+
+<section><h2>المصادر</h2><p class="muted">Meta: <a class="go" href="https://developers.facebook.com/documentation/business-messaging/whatsapp/get-started">البداية</a>، <a class="go" href="https://developers.facebook.com/documentation/business-messaging/whatsapp/pricing">الأسعار</a>، <a class="go" href="https://developers.facebook.com/documentation/development/release">النشر</a>، <a class="go" href="https://developers.facebook.com/documentation/development/create-an-app/app-dashboard/basic-settings">إعدادات التطبيق</a>. أسعار Claude: <a class="go" href="https://platform.claude.com/docs/en/about-claude/pricing">Anthropic</a>. الأسعار اتقرت في ديسمبر 2026 وممكن تتغير.</p></section>
+</main></body></html>

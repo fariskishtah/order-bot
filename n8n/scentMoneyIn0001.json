@@ -1,0 +1,348 @@
+{
+  "id": "scentMoneyIn0001",
+  "name": "Scent Maison 4 - Money received",
+  "nodes": [
+    {
+      "id": "note",
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -290
+      ],
+      "parameters": {
+        "content": "## Money received\nThe order is confirmed here, when the bank says the money arrived, not when a screenshot looks right.\n\n**Top:** the bank's SMS for an InstaPay transfer.\n**Bottom:** a card payment reported by the gateway.",
+        "width": 520,
+        "height": 220
+      }
+    },
+    {
+      "id": "bank-sms",
+      "name": "Bank SMS",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "scent-maison/bank-sms",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "scent-maison-bank-sms",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "scentMaisonHook1",
+          "name": "Scent Maison website key"
+        }
+      }
+    },
+    {
+      "id": "match-sms-to-order",
+      "name": "Match SMS to order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        0
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/automation/bank-sms",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.body.text }) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "scentMaisonApi01",
+          "name": "Scent Maison app key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "reply-to-phone",
+      "name": "Reply to phone",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "result",
+      "name": "Result",
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        780,
+        0
+      ],
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "Result-confirmed",
+                    "leftValue": "={{ $json.result }}",
+                    "rightValue": "confirmed",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "confirmed"
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "combinator": "and",
+                "conditions": [
+                  {
+                    "id": "Result-waiting_for_screenshot",
+                    "leftValue": "={{ $json.result }}",
+                    "rightValue": "waiting_for_screenshot",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    }
+                  }
+                ]
+              },
+              "renameOutput": true,
+              "outputKey": "waiting_for_screenshot"
+            }
+          ]
+        },
+        "options": {
+          "fallbackOutput": "extra"
+        }
+      }
+    },
+    {
+      "id": "order-confirmed",
+      "name": "Order confirmed",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        -140
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "waiting-for-screenshot",
+      "name": "Waiting for screenshot",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        20
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "already-known-or-not-a-transfer",
+      "name": "Already known or not a transfer",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        1060,
+        180
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "card-payment",
+      "name": "Card payment",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        0,
+        340
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "scent-maison/card-payment",
+        "authentication": "headerAuth",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "scent-maison-card-payment",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "scentMaisonHook1",
+          "name": "Scent Maison website key"
+        }
+      }
+    },
+    {
+      "id": "confirm-card-order",
+      "name": "Confirm card order",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        260,
+        340
+      ],
+      "parameters": {
+        "method": "POST",
+        "url": "http://host.docker.internal:8000/api/automation/card-payment",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "timeout": 20000
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json.body) }}"
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "scentMaisonApi01",
+          "name": "Scent Maison app key"
+        }
+      },
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 5000
+    },
+    {
+      "id": "reply-to-gateway",
+      "name": "Reply to gateway",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        520,
+        340
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      }
+    }
+  ],
+  "connections": {
+    "Bank SMS": {
+      "main": [
+        [
+          {
+            "node": "Match SMS to order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Match SMS to order": {
+      "main": [
+        [
+          {
+            "node": "Reply to phone",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Reply to phone": {
+      "main": [
+        [
+          {
+            "node": "Result",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Card payment": {
+      "main": [
+        [
+          {
+            "node": "Confirm card order",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Confirm card order": {
+      "main": [
+        [
+          {
+            "node": "Reply to gateway",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Result": {
+      "main": [
+        [
+          {
+            "node": "Order confirmed",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Waiting for screenshot",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Already known or not a transfer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Africa/Cairo"
+  }
+}
