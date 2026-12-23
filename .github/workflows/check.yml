@@ -3,8 +3,6 @@
 name: Check
 on:
   pull_request:
-  push:
-    branches: [handoff]
   workflow_dispatch:
 permissions:
   contents: read
