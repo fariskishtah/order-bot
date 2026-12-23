@@ -101,7 +101,7 @@ py -3.12 tools\first_setup.py --reader
 
 The first line must list both `ara` and `eng`. Then set `ANALYSIS_MODE=local` in `.env` and start the app again. If it complains about a missing DLL, install Microsoft's "Visual C++ Redistributable x64".
 
-Test it without touching any order:
+Test it without touching any order. It reads 285 pictures and took 14 minutes on a small Windows machine:
 
 ```powershell
 .venv\Scripts\python -m app.dataset
