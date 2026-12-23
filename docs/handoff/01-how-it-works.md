@@ -64,7 +64,7 @@ All changes go through `transition()` in `app/states.py`, which refuses a step t
 | `deploy/`, `tools/server.py` | Running shops on a Linux server |
 | `tests/` | The automatic checks |
 | `dataset/` | 285 made-up receipts and their bank messages |
-| `docs/business/` | Sales, pricing and partner material (partly Arabic) |
+| `docs/business/` | Research, plans and the page for shop staff (partly Arabic). Prices are not kept here |
 | `docs/REFERENCE.md` | Every rule and special case in detail |
 
 ## Real, practice, and not tried yet
