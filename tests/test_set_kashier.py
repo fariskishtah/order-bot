@@ -1,9 +1,10 @@
-import stat
 
 import pytest
 from dotenv import dotenv_values
 
 from app.set_kashier import Refused, save
+
+from .conftest import private
 
 GOOD = ("MID-12-345", "aaaa-bbbb-cccc", "ksk_test_abc$1#x")
 
@@ -16,7 +17,7 @@ def test_saves_test_keys_and_keeps_the_rest(tmp_path):
     assert (values["OTHER"], values["LAST"], values["KASHIER_MODE"]) == ("1", "2", "test")
     assert (values["KASHIER_MID"], values["KASHIER_API_KEY"], values["KASHIER_SECRET_KEY"]) == GOOD
     assert env.read_text().count("KASHIER_MODE=") == 1
-    assert stat.S_IMODE(env.stat().st_mode) == 0o600
+    assert private(env)
 
 
 @pytest.mark.parametrize("bad", [("MID-1-1", "k", "ksk_live_x"), ("", "k", "s"), ("MID-1-1", "k", ""), ("12", "k", "s"),

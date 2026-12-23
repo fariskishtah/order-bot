@@ -2,33 +2,16 @@
 
 المشروع بوت بيستقبل طلبات المحل ويأكدها لما الفلوس توصل. الرحلة كلها في صورة واحدة: [order-journey-ar.png](docs/business/order-journey-ar.png).
 
-## أول مرة على جهازك (ويندوز)
+الشرح الكامل بالإنجليزي في ملف واحد: [order-bot-guide.pdf](docs/handoff/order-bot-guide.pdf).
 
-خطوات ويندوز لسه ما اتجربتش على جهاز حقيقي. لو حاجة وقفت، ابعت نص الغلطة.
+## أول مرة على جهازك
 
-1. نزّل [GitHub Desktop](https://desktop.github.com) وادخل بحسابك. بعدها `File > Clone repository` واختار `order-bot`.
-2. نزّل Python 3.12 من [python.org](https://www.python.org/downloads/).
-3. من GitHub Desktop: `Repository > Open in Command Prompt`، واكتب سطر سطر:
+- ويندوز: [الخطوات](docs/handoff/02-windows.md)
+- أوبونتو: [الخطوات](docs/handoff/03-ubuntu.md)
+- الـ workflows: [الخطوات](docs/handoff/04-n8n.md)
+- السيرفر: [الخطوات](docs/handoff/05-vps.md)
 
-   ```
-   py -3.12 -m venv .venv
-   .venv\Scripts\python -m pip install -r requirements.txt
-   copy .env.example .env
-   ```
-4. افتح ملف `.env` بـ Notepad، وغيّر `ADMIN_PASSWORD` لباسورد من عندك، واحفظ.
-5. اعمل بوت تجربة ليك من `@BotFather` على تيليجرام، وبعدها اكتب الأمر ده والصق التوكن لما يطلبه:
-
-   ```
-   .venv\Scripts\python -m app.manage set-token
-   ```
-6. شغّل البرنامج:
-
-   ```
-   .venv\Scripts\python -m app
-   ```
-7. افتح <http://127.0.0.1:8000> للمتجر، و<http://127.0.0.1:8000/admin> للوحة المحل. للقفل: `Ctrl+C`.
-
-على ماك أو لينكس نفس الخطوات، بس `python3.12` بدل `py -3.12`، و`.venv/bin/python` بدل `.venv\Scripts\python`، و`cp` بدل `copy`.
+بتشتغل بـ Codex؟ افتحه جوه فولدر المشروع، وخد الكلام الجاهز من [CODEX-PROMPTS.md](docs/handoff/CODEX-PROMPTS.md).
 
 ## كل يوم
 

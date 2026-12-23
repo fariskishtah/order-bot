@@ -12,6 +12,8 @@ from dotenv import dotenv_values
 from app.config import PROJECT_ROOT
 from tools import server
 
+from .conftest import private
+
 MAC = """# الأسرار
 TELEGRAM_BOT_TOKEN=1:a$b
 HOST=127.0.0.1
@@ -36,12 +38,13 @@ def test_server_settings_leave_out_what_exists_only_on_the_mac():
 
 def test_the_phone_key_is_made_once_and_kept(tmp_path):
     env = tmp_path / ".env"
-    env.write_text(MAC)
+    env.write_text(MAC, encoding="utf-8")
     assert server.ensure_phone_key(env) is True
-    key = values(env.read_text())["BANK_PHONE_KEY"]
-    assert len(key) >= 32 and env.stat().st_mode & 0o777 == 0o600 and env.read_text().startswith(MAC)
+    text = env.read_text(encoding="utf-8")
+    key = values(text)["BANK_PHONE_KEY"]
+    assert len(key) >= 32 and private(env) and text.startswith(MAC)
     assert server.ensure_phone_key(env) is False
-    assert values(env.read_text())["BANK_PHONE_KEY"] == key
+    assert values(env.read_text(encoding="utf-8"))["BANK_PHONE_KEY"] == key
 
 
 @pytest.fixture

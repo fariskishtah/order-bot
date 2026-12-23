@@ -1,5 +1,7 @@
 # Running shops on a server (no Mac)
 
+Step by step for the first time: [docs/handoff/05-vps.md](../docs/handoff/05-vps.md). This page has the reasons, prices and details.
+
 One small Linux server runs every shop. Telegram uses long polling and orders are in SQLite on the server's disk, so the
 app must stay running: hosts that sleep or run code only per request (Vercel, Render free) do not fit without a rewrite.
 
@@ -33,8 +35,8 @@ Keep backups elsewhere (`backup` below).
    To put one back (rehearsed): on the server `cd /opt/shops && bash deploy/on-server.sh stop SHOP`, move `/opt/shop-data/SHOP` aside, make it
    again with `sudo install -d -m 700`, unpack the copy into it with `sudo tar -xzf`, then step 4.
 
-On the server the free picture reader is `app/analysis/server_ocr.py`, n8n is not used (`N8N=off`: the app does the reminders, alerts and
-digests itself), and without `ANTHROPIC_API_KEY` the bot answers from its built-in rules (the Mac's Gemma does not go along).
+On the server the free picture reader is `app/analysis/server_ocr.py`, n8n is off by default (`N8N=off`: the app does the reminders,
+alerts and digests itself; `SERVER_N8N=on` in the shop's `.env` and `n8n/build.py --server` add it), and without `ANTHROPIC_API_KEY` the bot answers from its built-in rules (the Mac's Gemma does not go along).
 Reader scores on 2026-12-23, with nothing misread: amount, number and status right on all 20 real receipts (English screens). On 26 made-up
 Arabic screens the status was found on 23, the date on 14, the amount on 10; the rest were left empty, and the bank's message decides.
 

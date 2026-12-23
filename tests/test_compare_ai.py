@@ -1,5 +1,4 @@
 import json
-import stat
 
 import httpx
 import httpx2
@@ -8,6 +7,8 @@ from dotenv import dotenv_values
 
 from tools.ai_test import compare, providers
 from tools.ai_test.providers import CallFailed, Stopped
+
+from .conftest import private
 
 SCHEMA = {"type": "object", "properties": {"x": {"type": "string"}}, "required": ["x"], "additionalProperties": False}
 BODIES = {
@@ -146,7 +147,7 @@ def test_keys_are_saved_privately_and_one_can_be_skipped(tmp_path):
     compare.save_keys(file, {"gpt": "sk-abc", "muse": ""})
     compare.save_keys(file, {"gpt": "", "muse": "LLM_x"})
     assert dict(dotenv_values(file)) == {"GPT_KEY": "sk-abc", "MUSE_KEY": "LLM_x"}
-    assert stat.S_IMODE(file.stat().st_mode) == 0o600
+    assert private(file)
     with pytest.raises(ValueError):
         compare.save_keys(file, {"gpt": "a b"})
 

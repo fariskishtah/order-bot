@@ -1,9 +1,10 @@
 import sqlite3
+from contextlib import closing
 from datetime import timedelta
 
 from app.db import utcnow
 
-from .conftest import new_bound_order
+from .conftest import new_bound_order, private
 
 
 def test_one_backup_a_day_that_opens_and_old_ones_go(db, settings):
@@ -11,14 +12,14 @@ def test_one_backup_a_day_that_opens_and_old_ones_go(db, settings):
     now = utcnow()
     first = db.backup_once_a_day(now)
     assert db.backup_once_a_day(now + timedelta(minutes=5)) is None
-    with sqlite3.connect(first) as copy:
+    with closing(sqlite3.connect(first)) as copy:  # Windows cannot delete an open file
         assert copy.execute("SELECT order_number FROM orders").fetchall() == [(order["order_number"],)]
         assert copy.execute("PRAGMA integrity_check").fetchone() == ("ok",)
     for day in range(1, 20):
         db.backup_once_a_day(now + timedelta(days=day))
     kept = sorted(first.parent.glob("*.sqlite3"))
     assert len(kept) == 14 and first not in kept
-    assert oct(first.parent.stat().st_mode)[-3:] == "700"
+    assert private(first.parent)
 
 
 def test_files_that_are_not_backups_are_left_alone(db):

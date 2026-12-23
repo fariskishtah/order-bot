@@ -17,6 +17,8 @@ Orders created before automation was first used are left alone. While the bot is
 
 ## Setup
 
+Step by step from nothing, on Windows, Ubuntu or a server: [docs/handoff/04-n8n.md](../docs/handoff/04-n8n.md). In short, with n8n running:
+
 1. Create a bot with @BotFather and put its token in `.env` as `TELEGRAM_BOT_TOKEN`.
 2. Start the app: `python -m app` (n8n expects it on port 8000).
 3. Send `/myid` to the bot from the staff account or group, put the number in `.env` as `STAFF_CHAT_ID`, and restart the app.

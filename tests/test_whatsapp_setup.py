@@ -1,5 +1,4 @@
 """The tool that saves the WhatsApp values, checks them at Meta and submits the texts. Nothing real."""
-import os
 
 import httpx
 import pytest
@@ -7,6 +6,8 @@ import pytest
 from app import whatsapp_setup as W
 from app.config import Settings
 from app.whatsapp_chat import TEMPLATES
+
+from .conftest import private
 
 VALUES = {"WA_APP_ID": "5", "WA_APP_SECRET": "ab" * 16, "WA_TOKEN": "EAA" + "x" * 80, "WA_WABA_ID": "9", "WA_PHONE_NUMBER_ID": "111", "WA_NUMBER": "+20 100 000 0000"}
 
@@ -70,7 +71,7 @@ def test_saving_keeps_the_rest_of_the_file_and_leaves_whatsapp_off(tmp_path):
     W.save(env, VALUES)
     text = env.read_text(encoding="utf-8")
     assert "PORT=8001" in text and "# note" in text and "old" not in text and "WHATSAPP=" not in text
-    assert oct(os.stat(env).st_mode)[-3:] == "600"
+    assert private(env)
     word = next(line for line in text.splitlines() if line.startswith("WA_VERIFY_TOKEN="))
     W.save(env, VALUES)
     assert len(word) > 40 and word in env.read_text(encoding="utf-8")  # Meta has it by now, so it must not change

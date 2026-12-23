@@ -113,6 +113,8 @@ Test it without touching any order:
 .venv\Scripts\python -m pytest -q
 ```
 
+This takes about five minutes on Windows. A few tests for the Mac's reader are skipped; none may fail.
+
 ## Keeping it on
 
 For trying things, leave the PowerShell window open and turn sleep off in Windows power settings. A paying shop belongs on the server (chapter 5), not on a PC.

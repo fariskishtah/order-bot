@@ -1,4 +1,4 @@
-# 5. Put a shop on your VPS and connect the workflows
+# 5. Your VPS and our workflows
 
 The server runs each shop as its own container. A small web server (Caddy) stands in front and gets free https certificates by itself. n8n on the server is optional.
 

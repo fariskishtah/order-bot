@@ -1,4 +1,4 @@
-# 7. What was made for the Mac, and what replaces it
+# 7. Mac parts and their replacements
 
 The project was built on a Mac. This is everything that depends on it.
 

@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import io
 import itertools
+import sys
 from pathlib import Path
 
 import pytest
@@ -12,6 +13,11 @@ from app.config import PROJECT_ROOT, Settings
 from app.db import Database
 from app.notifier import Notifier
 from app.orders import bind_order, create_order
+
+
+def private(path: Path) -> bool:
+    """Only this user can open it. Windows has no such bits; there the user's own folder does that."""
+    return sys.platform == "win32" or path.stat().st_mode & 0o077 == 0
 
 
 class FakeSender:
