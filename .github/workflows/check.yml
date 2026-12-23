@@ -1,0 +1,85 @@
+# Runs the documented first-time setup on clean Windows and Ubuntu machines, then every test.
+# By hand: Actions > Check > Run workflow. By itself on every pull request.
+name: Check
+on:
+  pull_request:
+  workflow_dispatch:
+  push:
+    branches: [handoff]
+permissions:
+  contents: read
+concurrency: {group: "check-${{ github.ref }}", cancel-in-progress: true}
+jobs:
+  setup-and-tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    defaults: {run: {shell: bash}}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: First-time setup, as in the guide
+        run: python tools/first_setup.py --reader
+      - name: Tests
+        run: |
+          PY=.venv/bin/python; [ -x "$PY" ] || PY=.venv/Scripts/python
+          "$PY" -m pytest -q
+      - name: The app starts and answers
+        run: |
+          PY=.venv/bin/python; [ -x "$PY" ] || PY=.venv/Scripts/python
+          "$PY" -m app > app.log 2>&1 &
+          for i in $(seq 30); do curl -fsS http://127.0.0.1:8000/healthz && break; sleep 1; done
+          curl -fsS -o /dev/null -w 'shop %{http_code}\n' http://127.0.0.1:8000/
+          curl -fsS -L -o /dev/null -w 'panel %{http_code}\n' http://127.0.0.1:8000/admin
+
+  receipt-reader:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Tesseract with Arabic (Ubuntu)
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -yq tesseract-ocr tesseract-ocr-ara
+      - name: Tesseract with Arabic (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          choco install tesseract -y --no-progress
+          $dir = "C:\Program Files\Tesseract-OCR"
+          Invoke-WebRequest https://github.com/tesseract-ocr/tessdata_fast/raw/main/ara.traineddata -OutFile "$dir\tessdata\ara.traineddata"
+          $dir >> $env:GITHUB_PATH
+      - run: python tools/first_setup.py --reader
+      - name: Read 285 made-up receipts
+        shell: bash
+        run: |
+          PY=.venv/bin/python; [ -x "$PY" ] || PY=.venv/Scripts/python
+          tesseract --list-langs
+          time "$PY" -m app.dataset
+
+  n8n-on-ubuntu:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: python tools/first_setup.py
+      - name: n8n from nothing, workflows installed as in the guide
+        run: |
+          docker compose -f n8n/compose.yaml -f n8n/compose.linux.yaml up -d
+          .venv/bin/python -m app > app.log 2>&1 &
+          .venv/bin/python n8n/build.py --install
+      - name: An order goes through n8n to the app
+        run: python tools/try_n8n.py
+      - if: failure()
+        run: docker logs --tail 40 n8n; tail -20 app.log; ss -Hltn

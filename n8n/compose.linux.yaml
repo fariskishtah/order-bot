@@ -1,0 +1,8 @@
+# Linux only. There the app listens on 127.0.0.1, which a container cannot reach unless it shares the computer's network.
+#   docker compose -f n8n/compose.yaml -f n8n/compose.linux.yaml up -d
+services:
+  n8n:
+    network_mode: host
+    ports: !reset []
+    environment: {N8N_LISTEN_ADDRESS: 127.0.0.1}  # still this computer only
+    extra_hosts: ["host.docker.internal:127.0.0.1"]  # the address the workflows use

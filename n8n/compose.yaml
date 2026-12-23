@@ -1,0 +1,13 @@
+# n8n on your own computer (Windows or Mac with Docker Desktop):
+#   docker compose -f n8n/compose.yaml up -d
+# On Linux add the second file, see compose.linux.yaml. Then open http://localhost:5678
+name: n8n
+services:
+  n8n:
+    image: n8nio/n8n:3.7.4
+    container_name: n8n
+    restart: unless-stopped
+    environment: {TZ: Africa/Cairo, GENERIC_TIMEZONE: Africa/Cairo}
+    ports: ["127.0.0.1:5678:5678"]  # this computer only
+    volumes: ["n8n_data:/home/node/.n8n"]
+volumes: {n8n_data: {name: n8n_data}}

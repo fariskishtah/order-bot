@@ -1,4 +1,4 @@
-"""Moves a shop to its server, updates it there, and brings copies of its data back. Runs on the Mac.
+"""Moves a shop to its server, updates it there, and brings copies of its data back. Runs on your own computer (Mac, Linux or Windows).
 
     python -m tools.server send SHOP --to ubuntu@ADDRESS --host shop.example.com              new code, same data
     python -m tools.server send SHOP --to ... --host ... --first                              also the settings and all orders
@@ -28,7 +28,7 @@ from dotenv import dotenv_values
 
 ROOT = Path(__file__).resolve().parent.parent
 CODE = ("app", "deploy", "fixtures", "dataset", "requirements.txt", "requirements-server.txt", ".dockerignore")
-MAC_ONLY = {"HOST", "PORT", "BANK_SMS_FOLDER", "LOCAL_AI_MODEL", "LOCAL_AI_URL", "N8N_URL", "N8N", "DATA_DIR", "PUBLIC_URL"}
+MAC_ONLY = {"HOST", "PORT", "BANK_SMS_FOLDER", "LOCAL_AI_MODEL", "LOCAL_AI_URL", "N8N_URL", "N8N", "SERVER_N8N", "DATA_DIR", "PUBLIC_URL"}
 KEEP_COPIES = 30
 
 
@@ -43,7 +43,10 @@ def _names(line: str) -> str:
 
 
 def server_env(mac: str) -> str:
-    return "\n".join([line for line in mac.splitlines() if _names(line) not in MAC_ONLY] + ["N8N=off"]) + "\n"
+    """The app does n8n's work by itself on a server, unless SERVER_N8N=on says that n8n runs there too (deploy/n8n)."""
+    asked = (dotenv_values(stream=io.StringIO(mac), interpolate=False).get("SERVER_N8N") or "").lower()
+    n8n = "on" if asked in {"1", "true", "yes", "on"} else "off"
+    return "\n".join([line for line in mac.splitlines() if _names(line) not in MAC_ONLY] + [f"N8N={n8n}"]) + "\n"
 
 
 def ensure_phone_key(env_file: Path) -> bool:
@@ -137,7 +140,7 @@ def send(server: Server, shop: str, host: str, first: bool) -> None:
     home = ROOT / "clients" / shop
     if first:
         if running_here(home / ".env"):
-            raise SystemExit("The shop is still running on this Mac. Stop it first: one bot cannot run in two places.")
+            raise SystemExit("The shop is still running on this computer. Stop it first: one bot cannot run in two places.")
         ensure_phone_key(home / ".env")
         data = pack_data(home / "data")  # before touching the server, so a damaged file stops here
         server.run(f"if sudo test -e /opt/shop-data/{shop}/shop.sqlite3; then echo 'This shop already has orders on the server; they are not replaced.'; exit 1; fi")

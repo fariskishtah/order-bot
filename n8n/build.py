@@ -1,10 +1,15 @@
-"""Builds the workflow JSON files and, with --install, loads them into the local n8n container.
+"""Builds the workflow JSON files and, with --install, loads them into n8n and switches them on.
 
-Run from the project folder: python n8n/build.py [--client NAME] --install
-Secrets come from .env and go to n8n's encrypted credentials; they are never written to the JSON files.
+    python n8n/build.py --install                                          the n8n container on this computer
+    python n8n/build.py --client SHOP --server ubuntu@ADDRESS --install     n8n on the shop's server (starts it when needed)
+    python n8n/build.py --app-url http://127.0.0.1:8000 --out FOLDER        files to import by hand in an n8n without Docker
+
+Run from the project folder. Secrets come from .env and go to n8n's encrypted credentials; they are never written to the JSON files.
 """
 
+import argparse
 import json
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -15,11 +20,22 @@ HERE = Path(__file__).parent
 sys.path.insert(0, str(HERE.parent))
 from app.config import client_paths, load_settings  # noqa: E402
 
-CLIENT = sys.argv[sys.argv.index("--client") + 1] if "--client" in sys.argv else "scent-maison"
+parser = argparse.ArgumentParser(prog="python n8n/build.py")
+parser.add_argument("--client", default="scent-maison", help="which shop in clients/")
+parser.add_argument("--install", action="store_true", help="load them into n8n and switch them on")
+parser.add_argument("--server", help="user@address: n8n runs on the shop's server, not here")
+parser.add_argument("--key", help="ssh key file for --server")
+parser.add_argument("--ssh-port", default="22")
+parser.add_argument("--container", default="n8n", help="name of the n8n container")
+parser.add_argument("--app-url", help="where n8n finds the app, when it is not the usual address")
+parser.add_argument("--out", type=Path, help="folder for the JSON files")
+ASKED = parser.parse_args()
+CLIENT = ASKED.client
 SETTINGS = load_settings(CLIENT)
 SHOP = SETTINGS.shop
 FIRST = CLIENT == "scent-maison"  # its ids were chosen before there were several shops
-APP = f"http://host.docker.internal:{SETTINGS.port}/api/automation"
+# On a server both are containers on one private network; on a computer the app runs outside Docker.
+APP = (ASKED.app_url or (f"http://shop-{CLIENT}:8000" if ASKED.server else f"http://host.docker.internal:{SETTINGS.port}")).rstrip("/") + "/api/automation"
 
 
 def own_id(original):
@@ -165,21 +181,41 @@ for wf, switch, targets in ((3, "Result", ["Order confirmed", "Waiting for scree
 WORKFLOWS[0]["connections"]["Register order"]["main"].append([{"node": "Reply order not accepted", "type": "main", "index": 0}])
 
 
-def in_n8n(script, data=None):
-    out = subprocess.run(["docker", "exec", "-i", "n8n", "sh", "-c", script], input=data, text=True, capture_output=True)
+def run(command, data=None):
+    """One command here, or on the server through ssh."""
+    if ASKED.server:
+        key = ["-i", ASKED.key, "-o", "IdentitiesOnly=yes"] if ASKED.key else []
+        command = ["ssh", "-p", ASKED.ssh_port, "-o", "BatchMode=yes", "-o", "ConnectTimeout=15", *key, ASKED.server, shlex.join(command)]
+    try:
+        out = subprocess.run(command, input=data, text=True, encoding="utf-8", capture_output=True)
+    except FileNotFoundError:
+        sys.exit(f"{command[0]} is not installed on this computer.")
     if out.returncode:
-        sys.exit(f"n8n command failed:\n{out.stderr or out.stdout}")
-    print(out.stdout.strip().splitlines()[-1] if out.stdout.strip() else "ok")
+        sys.exit(f"This step failed:\n{out.stderr or out.stdout}")
+    return out.stdout
+
+
+def in_n8n(script, data=None):
+    out = run(["docker", "exec", "-i", ASKED.container, "sh", "-c", script], data).strip()
+    print(out.splitlines()[-1] if out else "ok")
+
+
+def wait_for_n8n():
+    run(["docker", "exec", ASKED.container, "sh", "-c",
+         "for i in $(seq 60); do wget -qO- http://127.0.0.1:5678/healthz && exit 0; sleep 2; done; echo n8n does not answer >&2; exit 1"])
 
 
 def main():
     if not FIRST:
         WORKFLOWS.pop()  # the dataset belongs to the demo shop
-    folder = HERE if FIRST else HERE / CLIENT
-    folder.mkdir(exist_ok=True)
-    for wf in WORKFLOWS:
-        (folder / f"{wf['id']}.json").write_text(json.dumps(wf, ensure_ascii=False, indent=2) + "\n")
-    if "--install" not in sys.argv:
+    usual = not (ASKED.server or ASKED.app_url)
+    folder = ASKED.out or (HERE if FIRST and usual else HERE / CLIENT if usual else None)
+    if folder:
+        folder.mkdir(parents=True, exist_ok=True)
+        for wf in WORKFLOWS:
+            (folder / f"{wf['id']}.json").write_text(json.dumps(wf, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+        print(f"Wrote {len(WORKFLOWS)} workflow files to {folder}")
+    if not ASKED.install:
         return
     env = dotenv_values(client_paths(CLIENT)[0])
     creds = []
@@ -187,6 +223,9 @@ def main():
         if not env.get(key):
             sys.exit(f"{key} is empty in {client_paths(CLIENT)[0]}")
         creds.append({**cred["httpHeaderAuth"], "type": "httpHeaderAuth", "data": {"name": header, "value": env[key]}})
+    if ASKED.server:
+        run(["docker", "compose", "-f", "/opt/shops/deploy/n8n/compose.yaml", "up", "-d"])
+    wait_for_n8n()
     load = "f=$(mktemp); trap 'rm -f $f' EXIT; cat > $f; n8n import:{0} --input=$f"
     in_n8n(load.replace("{0}", "credentials"), json.dumps(creds))
     in_n8n(load.replace("{0}", "workflow"), json.dumps(WORKFLOWS, ensure_ascii=False))

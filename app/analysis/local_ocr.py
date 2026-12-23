@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import re
 import subprocess
+import sys
 import tempfile
 import unicodedata
 from datetime import datetime
@@ -172,8 +173,18 @@ def ensure_binary() -> Path:
 
 
 def read_images(paths: list[Path], timeout: float = 180) -> list[dict]:
+    if sys.platform != "darwin":
+        return [_read_off_the_mac(path) for path in paths]
     done = subprocess.run([str(ensure_binary()), *map(str, paths)], capture_output=True, text=True, timeout=timeout, check=True)
     return [json.loads(line) for line in done.stdout.splitlines()]
+
+
+def _read_off_the_mac(path: Path) -> dict:
+    from .server_ocr import read_lines
+    try:
+        return {"lines": read_lines(path.read_bytes())}
+    except (OSError, ValueError, subprocess.SubprocessError) as exc:
+        return {"error": type(exc).__name__}
 
 
 class LocalOcrAnalyzer:

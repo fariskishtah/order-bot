@@ -1,0 +1,18 @@
+# n8n on the shop's server, optional: without it the app does the same work by itself (N8N=off).
+# Started by `python n8n/build.py --client SHOP --server user@ADDRESS --install`.
+# Not open to the internet. To see it: ssh -N -L 5679:127.0.0.1:5678 user@ADDRESS, then http://localhost:5679
+name: n8n
+services:
+  n8n:
+    image: n8nio/n8n:3.7.4
+    container_name: n8n
+    restart: unless-stopped
+    environment: {TZ: Africa/Cairo, GENERIC_TIMEZONE: Africa/Cairo}
+    ports: ["127.0.0.1:5678:5678"]
+    volumes: ["n8n_data:/home/node/.n8n"]
+    networks: [shops]
+    mem_limit: 1g
+    security_opt: ["no-new-privileges:true"]
+    logging: {options: {max-size: 5m, max-file: "3"}}
+networks: {shops: {name: shops, external: true}}
+volumes: {n8n_data: {name: n8n_data}}
